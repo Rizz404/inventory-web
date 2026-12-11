@@ -92,7 +92,7 @@ jobs:
       attestations: read
     uses: Rizz404/platform-workflows/.github/workflows/delivery.yaml@4fec5145f857693915572528db4294e679e4adee # v0.8.0
     with:
-      policy: manual
+      policy: automatic
       metadata: ${{ needs.container.outputs.metadata }}
       records: true
     secrets:
