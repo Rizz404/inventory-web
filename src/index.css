@@ -1,0 +1,193 @@
+@import 'tailwindcss';
+
+/* Archivo: working grotesk for all UI (variable, one file per subset). */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./assets/fonts/archivo-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./assets/fonts/archivo-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* B612 Mono: OCR-style face, used only for codes (asset tags, serials, location/category codes). */
+@font-face {
+  font-family: 'B612 Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/b612-mono-400-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'B612 Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/b612-mono-700-latin.woff2') format('woff2');
+}
+
+@theme {
+  --font-sans: 'Archivo', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', system-ui, sans-serif;
+  --font-code: 'B612 Mono', ui-monospace, 'Noto Sans JP', monospace;
+
+  /* Thermal-label paper and ink */
+  --color-paper: #f7f7f4;
+  --color-label: #ffffff;
+  --color-ink: #151515;
+  --color-ink-2: #4a4843; /* secondary text, 8.6:1 on paper */
+  --color-ink-3: #6b6860; /* tertiary / placeholder, 5.3:1 on paper */
+  --color-rule: #dcdad3;
+  --color-rule-strong: #b9b6ac;
+
+  /* Kraft cardboard: second neutral layer (rail) */
+  --color-kraft: #8a6a48;
+  --color-kraft-100: #efe6d6;
+  --color-kraft-200: #e2d3b8;
+  --color-kraft-300: #cdb690;
+  --color-kraft-ink: #3d2e1e; /* text on kraft tints */
+
+  /* Priority sticker: attention + primary action (ink text on it, never white) */
+  --color-sticker: #ff5a1f;
+  --color-sticker-hover: #f04a0f;
+  --color-sticker-ink: #b0380b; /* orange as text on paper, 5.2:1 */
+  --color-sticker-tint: #ffe7dc;
+
+  /* Ledger green: OK / active */
+  --color-ledger: #1f6f5c;
+  --color-ledger-tint: #dcefe8;
+
+  --color-danger: #b42318;
+  --color-danger-tint: #fde8e6;
+
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+
+  --shadow-label: 0 1px 2px rgb(21 21 21 / 0.06), 0 6px 16px -6px rgb(21 21 21 / 0.14);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  ::selection {
+    background: var(--color-sticker);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  input,
+  textarea,
+  select {
+    caret-color: var(--color-sticker-ink);
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-rule-strong) transparent;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Codes are the only mono text. */
+  .code {
+    font-family: var(--font-code);
+    font-size: 0.92em;
+    letter-spacing: 0.02em;
+  }
+
+  .btn {
+    @apply inline-flex h-9 items-center justify-center gap-2 rounded-md border border-rule-strong bg-label px-3.5 text-sm font-medium text-ink transition-colors select-none;
+    &:hover {
+      @apply bg-kraft-100;
+    }
+    &:disabled {
+      @apply cursor-not-allowed opacity-50;
+    }
+  }
+  .btn-primary {
+    @apply border-sticker bg-sticker text-ink;
+    &:hover {
+      @apply bg-sticker-hover;
+    }
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent;
+  }
+  .btn-danger {
+    @apply border-danger bg-danger text-white;
+    &:hover {
+      @apply bg-danger;
+      filter: brightness(1.08);
+    }
+  }
+
+  .field {
+    @apply block h-9 w-full rounded-md border border-rule-strong bg-label px-3 text-sm text-ink placeholder:text-ink-3;
+    &:focus-visible {
+      outline-offset: 0;
+    }
+    &[aria-invalid='true'] {
+      @apply border-danger;
+    }
+  }
+  textarea.field {
+    @apply h-auto min-h-20 py-2;
+  }
+
+  .panel {
+    @apply rounded-lg border border-rule bg-label;
+  }
+
+  /* Perforated tear edge: only on label surfaces. */
+  .perforated {
+    position: relative;
+  }
+  .perforated::after {
+    content: '';
+    position: absolute;
+    inset-inline: 10px;
+    bottom: -1px;
+    height: 2px;
+    /* Holes take the surface behind the label; set --perf-bg when it is not paper. */
+    background: radial-gradient(circle, var(--perf-bg, var(--color-paper)) 1.5px, transparent 1.6px) 0 0 / 8px 2px repeat-x;
+  }
+}
