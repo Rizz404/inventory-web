@@ -1,0 +1,9 @@
+# Local image check only; not used by platform CD.
+services:
+  app:
+    build: .
+    env_file:
+      - path: .env.local
+        required: false
+    ports:
+      - "127.0.0.1:8080:8080"
