@@ -92,6 +92,10 @@ jobs:
       attestations: read
     uses: Rizz404/platform-workflows/.github/workflows/delivery.yaml@4fec5145f857693915572528db4294e679e4adee # v0.8.0
     with:
-      policy: ci-only
+      policy: manual
       metadata: ${{ needs.container.outputs.metadata }}
-      records: false
+      records: true
+    secrets:
+      CD_SSH_KEY: ${{ secrets.CD_SSH_KEY }}
+      CD_KNOWN_HOSTS: ${{ secrets.CD_KNOWN_HOSTS }}
+      CD_APP_PRIVATE_KEY: ${{ secrets.CD_APP_PRIVATE_KEY }}
