@@ -12,6 +12,7 @@ import { BulkBar } from '@/components/DataTable'
 import { BulkDeleteButton, DeleteResult, DeleteRowButton } from '@/components/DeleteActions'
 import { ExportMenu } from '@/components/ExportMenu'
 import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
+import { ImportButton } from '@/components/ImportButton'
 import { InsightsLink } from '@/components/InsightsLink'
 import { PageHeader } from '@/components/PageHeader'
 import { NewButton } from '@/components/RowButtons'
@@ -88,6 +89,7 @@ function AssetsPage() {
         actions={
           <>
           {can('assets.statistics') && <InsightsLink resource="assets" />}
+          {can('assets.write') && <ImportButton kind="assets" />}
           {can('assets.write') && <NewButton onClick={() => setCreating(true)}>{t('assetForm.new')}</NewButton>}
           {can('assets.export') && (
             <>

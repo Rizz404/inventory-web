@@ -94,5 +94,21 @@ export function parseDay(v: string): string | undefined {
   return s
 }
 
-export const num = (v: string) => (v.trim() === '' ? undefined : Number(v.replace(/[^\d.-]/g, '')))
+/**
+ * Spreadsheet amounts: `18500000`, `18,500,000.50` (en) or `18.500.000,50` (id/ja style).
+ * With both marks present the last one is the decimal mark. With one kind repeated it is grouping.
+ * A single mark is grouping only when exactly three digits follow (`250.000`), otherwise decimal.
+ */
+export function num(v: string): number | undefined {
+  const s = v.trim().replace(/[^\d.,-]/g, '')
+  if (!s || s === '-') return undefined
+  const dots = (s.match(/\./g) ?? []).length
+  const commas = (s.match(/,/g) ?? []).length
+  let decimal: '.' | ',' | null = null
+  if (dots && commas) decimal = s.lastIndexOf('.') > s.lastIndexOf(',') ? '.' : ','
+  else if (dots === 1 || commas === 1) decimal = /[.,]\d{3}$/.test(s) ? null : dots ? '.' : ','
+  const group = decimal === '.' ? /,/g : decimal === ',' ? /\./g : /[.,]/g
+  return Number(s.replace(group, '').replace(',', '.'))
+}
+
 export const opt = (v: string) => (v.trim() === '' ? undefined : v.trim())

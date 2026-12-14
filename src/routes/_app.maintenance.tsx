@@ -11,6 +11,7 @@ import { ResultChip, ScheduleStateChip } from '@/components/Chip'
 import { DataTable, type Column } from '@/components/DataTable'
 import { DateRange, FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { ExportMenu } from '@/components/ExportMenu'
+import { ImportButton } from '@/components/ImportButton'
 import { InsightsLink } from '@/components/InsightsLink'
 import { PageHeader } from '@/components/PageHeader'
 import { EditRowButton, NewButton } from '@/components/RowButtons'
@@ -349,7 +350,10 @@ function Records() {
       >
         {canWrite && (
           <span className="order-last">
-            <NewButton onClick={() => setEditing('new')}>{t('recordForm.open')}</NewButton>
+            <span className="inline-flex gap-2">
+              <ImportButton kind="records" />
+              <NewButton onClick={() => setEditing('new')}>{t('recordForm.open')}</NewButton>
+            </span>
           </span>
         )}
         {can('maintenance.export') && (

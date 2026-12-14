@@ -21,7 +21,7 @@ export interface ImportSpec<T> {
   /** Column whose values must be unique inside the file (codes, tags, emails). */
   unique?: string
   /** Lookup table loaded before validation (e.g. category code -> id). */
-  loadContext?: () => Promise<Record<string, string>>
+  loadContext?: (rows: Row[]) => Promise<Record<string, string>>
   send: (items: T[]) => Promise<unknown>
 }
 
@@ -80,7 +80,7 @@ export function ImportWizard<T>({ spec, onClose }: { spec: ImportSpec<T>; onClos
     setError(null)
     setBusy(true)
     try {
-      setContext((await spec.loadContext?.()) ?? {})
+      setContext((await spec.loadContext?.(applyMapping(file?.rows ?? [], mapping))) ?? {})
       setStage('review')
     } catch (e) {
       setError(message(e))

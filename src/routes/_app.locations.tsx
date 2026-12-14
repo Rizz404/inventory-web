@@ -8,6 +8,7 @@ import type { Location } from '@/api/types'
 import { requireRole, useCan } from '@/auth'
 import { DataTable, type Column } from '@/components/DataTable'
 import { ListToolbar } from '@/components/ListToolbar'
+import { ImportButton } from '@/components/ImportButton'
 import { InsightsLink } from '@/components/InsightsLink'
 import { MapView } from '@/components/map/MapView'
 import { PageHeader } from '@/components/PageHeader'
@@ -92,6 +93,7 @@ function LocationsPage() {
       <PageHeader title={t('nav.locations')} actions={
           <>
             <InsightsLink resource="locations" />
+            {canWrite && <ImportButton kind="locations" />}
             {canWrite && <NewButton onClick={() => setEditing('new')}>{t('locations.new')}</NewButton>}
           </>
         } />

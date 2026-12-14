@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { applyMapping, autoMap, duplicates, parseBool, parseDay, validateRows, type ImportColumn } from './core'
+import { applyMapping, autoMap, duplicates, num, parseBool, parseDay, validateRows, type ImportColumn } from './core'
 
 const columns: ImportColumn[] = [
   { key: 'code', header: 'Code', required: true, aliases: ['kode'] },
@@ -46,5 +46,17 @@ describe('import core', () => {
     expect(parseDay('2026-12-14T00:00:00')).toBe('2026-12-14')
     expect(parseDay('14/12/2026')).toBe('2026-12-14')
     expect(parseDay('46370')).toBe('2026-12-14')
+  })
+})
+
+describe('num', () => {
+  it('reads plain, en and id/ja formatted numbers', () => {
+    expect(num('18500000')).toBe(18500000)
+    expect(num('18,500,000.50')).toBe(18500000.5)
+    expect(num('18.500.000')).toBe(18500000)
+    expect(num('18.500.000,5')).toBe(18500000.5)
+    expect(num('Rp 250.000')).toBe(250000)
+    expect(num('-6.2088')).toBe(-6.2088)
+    expect(num('')).toBeUndefined()
   })
 })

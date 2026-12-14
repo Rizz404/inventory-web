@@ -13,6 +13,7 @@ import { ActiveChip, RoleChip } from '@/components/Chip'
 import { DataTable, type Column } from '@/components/DataTable'
 import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { ExportMenu } from '@/components/ExportMenu'
+import { ImportButton } from '@/components/ImportButton'
 import { InsightsLink } from '@/components/InsightsLink'
 import { PageHeader } from '@/components/PageHeader'
 import { EditRowButton, NewButton } from '@/components/RowButtons'
@@ -110,6 +111,7 @@ function UsersPage() {
         actions={
           <>
           <InsightsLink resource="users" />
+          {canWrite && <ImportButton kind="users" />}
           {canWrite && <NewButton onClick={() => setEditing('new')}>{t('userForm.new')}</NewButton>}
           {can('users.export') && (
             <ExportMenu
