@@ -669,6 +669,22 @@ const id: Messages = {
   matrix: {
     generated: 'Data Matrix ini dibuat di browser Anda dan disimpan bersama aset.',
   },
+  duplicate: {
+    title: 'Duplikat {{tag}}',
+    open: 'Duplikat',
+    intro: 'Membuat salinan dengan tag kosong berikutnya, label Data Matrix masing-masing, serta kategori, model, data pembelian, status, dan lokasi yang sama. Nomor seri dan pemegang tidak disalin.',
+    quantity: 'Jumlah salinan',
+    quantityHint: 'Dari 1 sampai 100.',
+    quantityRange: 'Masukkan bilangan bulat 1 sampai 100.',
+    run_one: 'Buat {{count}} salinan',
+    run_other: 'Buat {{count}} salinan',
+    step: { tags: 'Pesan tag', labels: 'Gambar label Data Matrix', upload: 'Unggah label', create: 'Buat aset' },
+    created_one: '{{count}} salinan dibuat',
+    created_other: '{{count}} salinan dibuat',
+    labelFailed_one: '{{count}} label gagal diunggah; aset tersebut dibuat tanpa label.',
+    labelFailed_other: '{{count}} label gagal diunggah; aset tersebut dibuat tanpa label.',
+    viewCopies: 'Lihat salinan',
+  },
   movement: { from: 'Dari', to: 'Ke', notSet: 'Belum diatur', by: 'Dipindahkan oleh {{name}}' },
   pagination: {
     label: 'Navigasi halaman',

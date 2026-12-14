@@ -670,6 +670,22 @@ const ja: Messages = {
   matrix: {
     generated: 'このData Matrixはブラウザで生成され、資産と一緒に保存されます。',
   },
+  duplicate: {
+    title: '{{tag}} を複製',
+    open: '複製',
+    intro: '次の空きタグで複製を作成し、それぞれにData Matrixラベルを付けます。カテゴリ・型番・購入情報・ステータス・場所は同じです。シリアル番号と保有者はコピーされません。',
+    quantity: '複製の数',
+    quantityHint: '1〜100',
+    quantityRange: '1から100の整数を入力してください。',
+    run_one: '{{count}}件作成',
+    run_other: '{{count}}件作成',
+    step: { tags: 'タグを確保', labels: 'Data Matrixラベルを描画', upload: 'ラベルをアップロード', create: '資産を作成' },
+    created_one: '{{count}}件作成しました',
+    created_other: '{{count}}件作成しました',
+    labelFailed_one: 'ラベル{{count}}件をアップロードできませんでした。該当の資産はラベルなしで作成されています。',
+    labelFailed_other: 'ラベル{{count}}件をアップロードできませんでした。該当の資産はラベルなしで作成されています。',
+    viewCopies: '複製を表示',
+  },
   movement: { from: '移動元', to: '移動先', notSet: '未設定', by: '{{name}} が移動' },
   pagination: {
     label: 'ページ送り',

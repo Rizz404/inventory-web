@@ -667,6 +667,22 @@ const en = {
   matrix: {
     generated: 'This Data Matrix is generated in your browser and saved with the asset.',
   },
+  duplicate: {
+    title: 'Duplicate {{tag}}',
+    open: 'Duplicate',
+    intro: 'Creates copies with the next free tags, a Data Matrix label for each, and the same category, model, purchase details, status and location. Serial number and holder are not copied.',
+    quantity: 'Number of copies',
+    quantityHint: 'From 1 to 100.',
+    quantityRange: 'Enter a whole number from 1 to 100.',
+    run_one: 'Create {{count}} copy',
+    run_other: 'Create {{count}} copies',
+    step: { tags: 'Reserve tags', labels: 'Draw Data Matrix labels', upload: 'Upload labels', create: 'Create assets' },
+    created_one: '{{count}} copy created',
+    created_other: '{{count}} copies created',
+    labelFailed_one: '{{count}} label could not be uploaded; that asset was created without one.',
+    labelFailed_other: '{{count}} labels could not be uploaded; those assets were created without one.',
+    viewCopies: 'View copies',
+  },
   movement: { from: 'From', to: 'To', notSet: 'Not set', by: 'Moved by {{name}}' },
   pagination: {
     label: 'Pagination',
