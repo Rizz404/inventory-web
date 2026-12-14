@@ -653,6 +653,18 @@ const id: Messages = {
     byPerformer: 'Catatan per orang',
     sent: 'Terkirim dari waktu ke waktu',
   },
+  map: {
+    loading: 'Memuat peta…',
+    pickerLabel: 'Peta: klik untuk mengisi koordinat lokasi',
+    pickerHint: 'Klik peta untuk mengisi lintang dan bujur, atau ketik di atas.',
+    showLocations: 'Tampilkan peta',
+    locationsLabel_one: 'Peta {{count}} lokasi berkoordinat',
+    locationsLabel_other: 'Peta {{count}} lokasi berkoordinat',
+    scans: 'Lokasi pemindaian',
+    noScans: 'Belum ada pemindaian dengan GPS. Posisi dicatat saat browser diizinkan membagikannya.',
+    scansLabel_one: 'Peta {{count}} pemindaian dengan GPS',
+    scansLabel_other: 'Peta {{count}} pemindaian dengan GPS',
+  },
   movement: { from: 'Dari', to: 'Ke', notSet: 'Belum diatur', by: 'Dipindahkan oleh {{name}}' },
   pagination: {
     label: 'Navigasi halaman',

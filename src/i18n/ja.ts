@@ -654,6 +654,18 @@ const ja: Messages = {
     byPerformer: '担当者別の記録',
     sent: '送信数の推移',
   },
+  map: {
+    loading: '地図を読み込み中…',
+    pickerLabel: '地図：クリックして場所の座標を設定',
+    pickerHint: '地図をクリックすると緯度と経度が入力されます。上の欄に直接入力することもできます。',
+    showLocations: '地図を表示',
+    locationsLabel_one: '座標のある場所 {{count}}件の地図',
+    locationsLabel_other: '座標のある場所 {{count}}件の地図',
+    scans: 'スキャンされた場所',
+    noScans: 'GPS付きのスキャンはまだありません。ブラウザで位置情報を許可すると記録されます。',
+    scansLabel_one: 'GPS付きスキャン {{count}}件の地図',
+    scansLabel_other: 'GPS付きスキャン {{count}}件の地図',
+  },
   movement: { from: '移動元', to: '移動先', notSet: '未設定', by: '{{name}} が移動' },
   pagination: {
     label: 'ページ送り',

@@ -651,6 +651,18 @@ const en = {
     byPerformer: 'Records by person',
     sent: 'Sent over time',
   },
+  map: {
+    loading: 'Loading map…',
+    pickerLabel: 'Map: click to set the location coordinates',
+    pickerHint: 'Click the map to fill in latitude and longitude, or type them above.',
+    showLocations: 'Show map',
+    locationsLabel_one: 'Map of {{count}} location with coordinates',
+    locationsLabel_other: 'Map of {{count}} locations with coordinates',
+    scans: 'Where scans happened',
+    noScans: 'No scans with GPS yet. Scans log a position when the browser is allowed to share it.',
+    scansLabel_one: 'Map of {{count}} scan with GPS',
+    scansLabel_other: 'Map of {{count}} scans with GPS',
+  },
   movement: { from: 'From', to: 'To', notSet: 'Not set', by: 'Moved by {{name}}' },
   pagination: {
     label: 'Pagination',
