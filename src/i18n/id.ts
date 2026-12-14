@@ -122,6 +122,13 @@ const id: Messages = {
     empty: 'Tidak ada kategori yang cocok dengan filter ini.',
   },
   locations: {
+    new: 'Lokasi baru',
+    edit: 'Ubah {{code}}',
+    latitude: 'Lintang',
+    longitude: 'Bujur',
+    latitudeRange: 'Antara -90 dan 90',
+    longitudeRange: 'Antara -180 dan 180',
+    coordinatePair: 'Isi lintang dan bujur sekaligus, atau kosongkan keduanya.',
     search: 'Cari berdasarkan kode atau nama',
     location: 'Lokasi',
     code: 'Kode',

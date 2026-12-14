@@ -123,6 +123,13 @@ const ja: Messages = {
     empty: '条件に一致するカテゴリはありません。',
   },
   locations: {
+    new: '新しい場所',
+    edit: '{{code}} を編集',
+    latitude: '緯度',
+    longitude: '経度',
+    latitudeRange: '-90から90の間',
+    longitudeRange: '-180から180の間',
+    coordinatePair: '緯度と経度は両方入力するか、両方空欄にしてください。',
     search: 'コードまたは名前で検索',
     location: '場所',
     code: 'コード',

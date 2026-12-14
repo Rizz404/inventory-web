@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/api/resources'
 import { SORT } from '@/api/sort'
@@ -8,6 +9,8 @@ import { requireRole, useCan } from '@/auth'
 import { DataTable, type Column } from '@/components/DataTable'
 import { ListToolbar } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
+import { EditRowButton, NewButton } from '@/components/RowButtons'
+import { LocationForm } from '@/features/locations/LocationForm'
 import { Empty } from '@/components/QueryState'
 import { formatDate } from '@/format'
 import { parseList, toQuery, type ListSearch } from '@/lib/list'
@@ -28,6 +31,8 @@ function LocationsPage() {
   const set = (patch: Partial<ListSearch>) => navigate({ search: (prev) => ({ ...prev, page: undefined, ...patch }) })
 
   const can = useCan()
+  const [editing, setEditing] = useState<Location | 'new' | null>(null)
+  const canWrite = can('locations.write')
   const del = useListDelete({
     resource: 'locations',
     enabled: can('locations.delete'),
@@ -81,7 +86,8 @@ function LocationsPage() {
 
   return (
     <>
-      <PageHeader title={t('nav.locations')} />
+      <PageHeader title={t('nav.locations')} actions={canWrite && <NewButton onClick={() => setEditing('new')}>{t('locations.new')}</NewButton>} />
+      {editing && <LocationForm location={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
       <ListToolbar
         search={s.search}
         onSearch={(search) => set({ search })}
@@ -99,7 +105,12 @@ function LocationsPage() {
         onSort={(sort) => set(sort)}
         onPage={(page) => navigate({ search: (prev) => ({ ...prev, page: page > 1 ? page : undefined }) })}
         selection={del.selection}
-        actions={(l) => del.row(l.id, l.locationCode)}
+        actions={(l) => (
+          <>
+            {canWrite && <EditRowButton label={t('locations.edit', { code: l.locationCode })} onClick={() => setEditing(l)} />}
+            {del.row(l.id, l.locationCode)}
+          </>
+        )}
         empty={<Empty title={t('locations.empty')} />}
         card={(l) => (
           <>

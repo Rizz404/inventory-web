@@ -8,7 +8,7 @@ import { Dialog } from './Dialog'
  * Dialog holding a react-hook-form form: provides the form context (for TranslationFields and
  * friends), a sticky footer with Cancel/Save, and a form-level error alert.
  */
-export function FormDialog<T extends FieldValues>({
+export function FormDialog<TIn extends FieldValues, TOut extends FieldValues = TIn>({
   title,
   form,
   onSubmit,
@@ -20,8 +20,8 @@ export function FormDialog<T extends FieldValues>({
   footerNote,
 }: {
   title: ReactNode
-  form: UseFormReturn<T>
-  onSubmit: SubmitHandler<T>
+  form: UseFormReturn<TIn, unknown, TOut>
+  onSubmit: SubmitHandler<TOut>
   onClose: () => void
   error?: string | null
   submitLabel?: string

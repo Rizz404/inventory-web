@@ -120,6 +120,13 @@ const en = {
     empty: 'No categories match these filters.',
   },
   locations: {
+    new: 'New location',
+    edit: 'Edit {{code}}',
+    latitude: 'Latitude',
+    longitude: 'Longitude',
+    latitudeRange: 'Between -90 and 90',
+    longitudeRange: 'Between -180 and 180',
+    coordinatePair: 'Enter both latitude and longitude, or neither.',
     search: 'Search by code or name',
     location: 'Location',
     code: 'Code',
