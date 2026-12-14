@@ -1,5 +1,5 @@
 import { LoaderCircle } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { FormProvider, type FieldValues, type SubmitHandler, type UseFormReturn } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Dialog } from './Dialog'
@@ -31,7 +31,7 @@ export function FormDialog<TIn extends FieldValues, TOut extends FieldValues = T
 }) {
   const { t } = useTranslation()
   const busy = form.formState.isSubmitting
-  const formId = `form-${String(title).replace(/\W+/g, '-').toLowerCase()}`
+  const formId = useId()
   return (
     <Dialog
       title={title}
@@ -52,12 +52,12 @@ export function FormDialog<TIn extends FieldValues, TOut extends FieldValues = T
     >
       <FormProvider {...form}>
         <form id={formId} noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          {children}
           {error && (
             <p role="alert" className="rounded-md bg-danger-tint px-3 py-2 text-sm text-danger">
               {error}
             </p>
           )}
+          {children}
         </form>
       </FormProvider>
     </Dialog>

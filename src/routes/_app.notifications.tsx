@@ -12,6 +12,7 @@ import { CursorList } from '@/components/CursorList'
 import { DeleteRowButton } from '@/components/DeleteActions'
 import { EntityPicker } from '@/components/EntityPicker'
 import { NewButton } from '@/components/RowButtons'
+import { WithDetail } from '@/components/WithDetail'
 import { NotificationForm } from '@/features/notifications/NotificationForm'
 import { BulkBar } from '@/components/DataTable'
 import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
@@ -110,7 +111,12 @@ function NotificationsPage() {
       >
         {!other && unread.data !== undefined && t('notifications.unreadCount', { count: unread.data })}
       </PageHeader>
-      {editing && <NotificationForm notification={editing === 'new' ? undefined : editing} userId={editing === 'new' ? s.userId : undefined} onClose={() => setEditing(null)} />}
+      {editing === 'new' && <NotificationForm userId={s.userId} onClose={() => setEditing(null)} />}
+      {editing && editing !== 'new' && (
+        <WithDetail item={editing} queryKey="notifications" fetch={(id) => api.notifications.get(id)} onClose={() => setEditing(null)}>
+          {(n) => <NotificationForm notification={n} onClose={() => setEditing(null)} />}
+        </WithDetail>
+      )}
       {manage && (
         <div className="mb-4 max-w-sm">
           <EntityPicker kind="user" label={t('notificationForm.viewing')} placeholder={t('notificationForm.me')} value={s.userId} onChange={(userId) => set({ userId })} />

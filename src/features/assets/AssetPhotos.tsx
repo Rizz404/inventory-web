@@ -40,11 +40,11 @@ export function AssetPhotos({ asset, canEdit }: { asset: Asset; canEdit: boolean
         setProgress({ done, total: files.length })
       }
       if (failed.length) setError(failed.join('\n'))
-      await invalidate('assets')
     } catch (e) {
       setError(message(e))
     } finally {
       setProgress(null)
+      await invalidate('assets')
     }
   }
 
@@ -143,8 +143,8 @@ export function TemplateGallery({ onClose, onPick }: { onClose: () => void; onPi
 
   async function upload(files: File[]) {
     setError(null)
-    const bad = files.find((f) => checkImage(f, LIMITS.image))
-    if (bad) return setError(`${bad.name}: ${t('upload.wrongType')}`)
+    const bad = files.map((f) => ({ f, p: checkImage(f, LIMITS.image) })).find((x) => x.p)
+    if (bad) return setError(`${bad.f.name}: ${bad.p!.kind === 'size' ? t('upload.tooBig', { max: formatMB(LIMITS.image) }) : t('upload.wrongType')}`)
     setBusy(true)
     try {
       // Up to 10 files per request (backend limit), each batch under 10 MB.

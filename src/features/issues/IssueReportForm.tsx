@@ -12,7 +12,7 @@ import { Field } from '@/components/Field'
 import { FormDialog } from '@/components/FormDialog'
 import { TranslationFields } from '@/components/TranslationFields'
 import { useErrorMessage } from '@/lib/errors'
-import { applyServerErrors } from '@/lib/formErrors'
+import { applyServerErrors, fieldError } from '@/lib/formErrors'
 import { useInvalidate } from '@/lib/mutations'
 import { translationsSchema } from '@/lib/schema'
 import { emptyTranslations, toTranslations } from '@/lib/translations'
@@ -85,7 +85,7 @@ export function IssueReportForm({ assetId, onClose }: { assetId?: string; onClos
         )}
       />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={`${t('issues.type')} *`} hint={t('issueForm.typeHint')} error={errors.issueType && (errors.issueType.message || t('validation.required'))}>
+        <Field label={`${t('issues.type')} *`} hint={t('issueForm.typeHint')} error={fieldError(errors.issueType, t('validation.required'))}>
           <input className="field" list={listId} maxLength={50} autoComplete="off" {...form.register('issueType')} />
         </Field>
         <datalist id={listId}>

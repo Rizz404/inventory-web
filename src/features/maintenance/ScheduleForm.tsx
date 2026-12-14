@@ -78,7 +78,7 @@ export function ScheduleForm({ schedule, assetId, onClose }: { schedule?: Mainte
       intervalValue: v.isRecurring ? v.intervalValue : undefined,
       intervalUnit: v.isRecurring ? v.intervalUnit : undefined,
       nextScheduledDate: v.nextScheduledDate,
-      scheduledTime: v.scheduledTime || undefined,
+      scheduledTime: v.scheduledTime || (schedule?.scheduledTime ? '' : undefined),
       autoComplete: v.autoComplete,
       estimatedCost: v.estimatedCost,
     }
@@ -162,11 +162,11 @@ export function ScheduleForm({ schedule, assetId, onClose }: { schedule?: Mainte
           render={({ field }) => (
             <div role="radiogroup" aria-label={t('scheduleForm.repeat')} className="flex flex-wrap gap-4 text-sm">
               <label className="flex items-center gap-2">
-                <input type="radio" className="accent-ink" checked={!field.value} onChange={() => field.onChange(false)} />
+                <input type="radio" name="isRecurring" className="accent-ink" checked={!field.value} onChange={() => field.onChange(false)} />
                 {t('maintenance.oneOff')}
               </label>
               <label className="flex items-center gap-2">
-                <input type="radio" className="accent-ink" checked={field.value} onChange={() => field.onChange(true)} />
+                <input type="radio" name="isRecurring" className="accent-ink" checked={field.value} onChange={() => field.onChange(true)} />
                 {t('scheduleForm.recurring')}
               </label>
             </div>
@@ -209,26 +209,26 @@ export function ScheduleForm({ schedule, assetId, onClose }: { schedule?: Mainte
 }
 
 function AssetChips({ ids, onRemove }: { ids: string[]; onRemove?: (id: string) => void }) {
-  const { t } = useTranslation()
   if (!ids.length) return null
   return (
     <ul className="mb-2 flex flex-wrap gap-1.5">
       {ids.map((id) => (
         <li key={id}>
-          <AssetChip id={id} onRemove={onRemove && (() => onRemove(id))} removeLabel={t('moveForm.remove', { tag: '' })} />
+          <AssetChip id={id} onRemove={onRemove && (() => onRemove(id))} />
         </li>
       ))}
     </ul>
   )
 }
 
-function AssetChip({ id, onRemove, removeLabel }: { id: string; onRemove?: () => void; removeLabel: string }) {
+function AssetChip({ id, onRemove }: { id: string; onRemove?: () => void }) {
+  const { t } = useTranslation()
   const q = useAssetSummary(id)
   return (
     <span className="inline-flex h-7 items-center gap-1 rounded-sm border border-rule-strong bg-label pr-1 pl-2 text-sm">
       <span className="code font-bold">{q?.assetTag ?? '…'}</span>
       {onRemove && (
-        <button type="button" className="grid size-5 place-items-center rounded-sm hover:bg-kraft-100" aria-label={`${removeLabel}${q?.assetTag ?? ''}`} onClick={onRemove}>
+        <button type="button" className="grid size-5 place-items-center rounded-sm hover:bg-kraft-100" aria-label={t('moveForm.remove', { tag: q?.assetTag ?? '' })} onClick={onRemove}>
           <X size={12} />
         </button>
       )}

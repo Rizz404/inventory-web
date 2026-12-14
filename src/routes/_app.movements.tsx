@@ -10,6 +10,7 @@ import { DateRange, FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { ExportMenu } from '@/components/ExportMenu'
 import { PageHeader } from '@/components/PageHeader'
 import { EditRowButton, NewButton } from '@/components/RowButtons'
+import { WithDetail } from '@/components/WithDetail'
 import { EditMovementForm } from '@/features/movements/EditMovementForm'
 import { MovementForm } from '@/features/movements/MovementForm'
 import { Pagination } from '@/components/Pagination'
@@ -130,7 +131,11 @@ function MovementsPage() {
         }
       />
       {creating && <MovementForm assetId={s.assetId} onClose={() => setCreating(false)} />}
-      {editing && <EditMovementForm movement={editing} onClose={() => setEditing(null)} />}
+      {editing && (
+        <WithDetail item={editing} queryKey="movements" fetch={(id) => api.movements.get(id)} onClose={() => setEditing(null)}>
+          {(m) => <EditMovementForm movement={m} onClose={() => setEditing(null)} />}
+        </WithDetail>
+      )}
       <ListToolbar
         search={s.search}
         onSearch={(search) => set({ search })}

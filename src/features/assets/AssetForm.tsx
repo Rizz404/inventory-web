@@ -12,7 +12,7 @@ import { Field } from '@/components/Field'
 import { FormDialog } from '@/components/FormDialog'
 import { UniqueHint } from '@/components/UniqueHint'
 import { useErrorMessage } from '@/lib/errors'
-import { applyServerErrors } from '@/lib/formErrors'
+import { applyServerErrors, fieldError } from '@/lib/formErrors'
 import { useInvalidate } from '@/lib/mutations'
 import { useUniqueCheck } from '@/lib/useUniqueCheck'
 import { ASSET_FIELD_MAP, assetSchema, type AssetInput, type AssetOutput } from './schema'
@@ -103,6 +103,14 @@ export function AssetForm({
       assignedTo: v.assignedTo || undefined,
     }
     if (asset) {
+      // Cleared fields: the backend nulls empty location and holder and stores empty text as given.
+      // Dates cannot be cleared: the validator rejects "" before the mapper's clear branch (gap B18).
+      const cleared = (now: unknown, before: unknown) => (now === undefined || now === '') && before != null && before !== ''
+      if (cleared(v.brand, asset.brand)) payload.brand = ''
+      if (cleared(v.model, asset.model)) payload.model = ''
+      if (cleared(v.vendorName, asset.vendorName)) payload.vendorName = ''
+      if (cleared(v.locationId, asset.locationId)) payload.locationId = ''
+      if (cleared(v.assignedTo, asset.assignedToId)) payload.assignedTo = ''
       // Unchanged tag and category are left out so the backend's category-change rule is not triggered.
       if (v.assetTag === asset.assetTag) delete payload.assetTag
       if (v.categoryId === asset.categoryId) delete payload.categoryId
@@ -136,7 +144,7 @@ export function AssetForm({
               hint={categoryLocked ? t('assetForm.categoryLocked') : undefined}
               value={field.value || undefined}
               onChange={(v) => field.onChange(v ?? '')}
-              error={errors.categoryId && (errors.categoryId.message || t('validation.required'))}
+              error={fieldError(errors.categoryId, t('validation.required'))}
             />
           )}
         />
@@ -161,7 +169,7 @@ export function AssetForm({
           </div>
           {errors.assetTag && (
             <p id="asset-tag-err" className="mt-1 text-sm text-danger">
-              {errors.assetTag.message || t('validation.required')}
+              {fieldError(errors.assetTag, t('validation.required'))}
             </p>
           )}
           <UniqueHint {...tagCheck} />
@@ -181,7 +189,7 @@ export function AssetForm({
           <input className="field" maxLength={100} {...form.register('model')} />
         </Field>
         <div>
-          <Field label={t('assets.serial')} error={errors.serialNumber?.message}>
+          <Field label={t('assets.serial')} error={fieldError(errors.serialNumber, t('validation.max', { count: 100 }))}>
             <input className="field code" maxLength={100} autoComplete="off" {...form.register('serialNumber')} />
           </Field>
           <UniqueHint {...serialCheck} />

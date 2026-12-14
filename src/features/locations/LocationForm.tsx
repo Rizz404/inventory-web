@@ -10,7 +10,7 @@ import { FormDialog } from '@/components/FormDialog'
 import { TranslationFields } from '@/components/TranslationFields'
 import { UniqueHint } from '@/components/UniqueHint'
 import { useErrorMessage } from '@/lib/errors'
-import { applyServerErrors } from '@/lib/formErrors'
+import { applyServerErrors, fieldError } from '@/lib/formErrors'
 import { useInvalidate } from '@/lib/mutations'
 import { translationsSchema } from '@/lib/schema'
 import { fromTranslations, toTranslations, toTranslationUpdates } from '@/lib/translations'
@@ -65,8 +65,8 @@ export function LocationForm({ location, onClose, onSaved }: { location?: Locati
     if (unique.taken) return form.setError('locationCode', { type: 'server', message: t('form.taken') })
     const base = {
       locationCode: v.locationCode,
-      building: v.building || undefined,
-      floor: v.floor || undefined,
+      building: v.building || (location?.building ? '' : undefined),
+      floor: v.floor || (location?.floor ? '' : undefined),
       latitude: v.latitude,
       longitude: v.longitude,
     }
@@ -92,7 +92,7 @@ export function LocationForm({ location, onClose, onSaved }: { location?: Locati
       error={error}
       size="md"
     >
-      <Field label={`${t('locations.code')} *`} error={errors.locationCode && (errors.locationCode.message || t('validation.required'))}>
+      <Field label={`${t('locations.code')} *`} error={fieldError(errors.locationCode, t('validation.required'))}>
         <input className="field code uppercase" autoComplete="off" maxLength={20} {...form.register('locationCode')} />
       </Field>
       <UniqueHint {...unique} />

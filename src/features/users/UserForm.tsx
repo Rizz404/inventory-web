@@ -13,7 +13,7 @@ import { ImageField } from '@/components/ImageField'
 import { UniqueHint } from '@/components/UniqueHint'
 import { LANG_NAMES } from '@/i18n/names'
 import { useErrorMessage } from '@/lib/errors'
-import { applyServerErrors } from '@/lib/formErrors'
+import { applyServerErrors, fieldError } from '@/lib/formErrors'
 import { useInvalidate } from '@/lib/mutations'
 import { LIMITS } from '@/lib/upload'
 import { useUniqueCheck } from '@/lib/useUniqueCheck'
@@ -68,7 +68,7 @@ export function UserForm({ user, onClose }: { user?: User; onClose: () => void }
       email: v.email,
       fullName: v.fullName,
       role: v.role,
-      employeeId: v.employeeId || undefined,
+      employeeId: v.employeeId || (user?.employeeId ? '' : undefined),
       preferredLang: v.preferredLang,
       isActive: v.isActive,
       // Phone is only persisted on create (backend gap B14).
@@ -96,13 +96,13 @@ export function UserForm({ user, onClose }: { user?: User; onClose: () => void }
           <input className="field" autoComplete="off" {...form.register('fullName')} />
         </Field>
         <div>
-          <Field label={`${t('users.name')} *`} error={errors.name && (errors.name.message || t('validation.min', { count: 3 }))}>
+          <Field label={`${t('users.name')} *`} error={fieldError(errors.name, t('validation.min', { count: 3 }))}>
             <input className="field" autoComplete="off" {...form.register('name')} />
           </Field>
           <UniqueHint {...nameCheck} />
         </div>
         <div>
-          <Field label={`${t('users.email')} *`} error={errors.email && (errors.email.message || t('validation.email'))}>
+          <Field label={`${t('users.email')} *`} error={fieldError(errors.email, t('validation.email'))}>
             <input type="email" className="field" autoComplete="off" {...form.register('email')} />
           </Field>
           <UniqueHint {...emailCheck} />

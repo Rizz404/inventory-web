@@ -17,7 +17,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { PersonalStats } from '@/components/PersonalStats'
 import { LANG_NAMES } from '@/i18n/names'
 import { useErrorMessage } from '@/lib/errors'
-import { applyServerErrors } from '@/lib/formErrors'
+import { applyServerErrors, fieldError } from '@/lib/formErrors'
 import { useInvalidate } from '@/lib/mutations'
 import { LIMITS } from '@/lib/upload'
 
@@ -150,10 +150,10 @@ function ProfileForm({ user }: { user: User }) {
         </div>
         <p className="mb-4 text-sm text-ink-2">{t('profile.readOnly')}</p>
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
-          <Field label={t('users.fullName')} error={errors.fullName && (errors.fullName.message ?? t('validation.min', { count: 3 }))}>
+          <Field label={t('users.fullName')} error={fieldError(errors.fullName, t('validation.min', { count: 3 }))}>
             <input className="field" autoComplete="name" {...form.register('fullName')} />
           </Field>
-          <Field label={t('users.name')} error={errors.name && (errors.name.message ?? t('validation.min', { count: 3 }))}>
+          <Field label={t('users.name')} error={fieldError(errors.name, t('validation.min', { count: 3 }))}>
             <input className="field" autoComplete="username" {...form.register('name')} />
           </Field>
           <Field label={t('users.email')} error={errors.email && t('validation.email')}>
@@ -223,7 +223,7 @@ function PasswordForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="panel space-y-4 p-4">
         {/* Hidden username helps password managers pair the new password with the account. */}
         <input type="text" autoComplete="username" value={useUser()?.email ?? ''} readOnly hidden />
-        <Field label={t('profile.currentPassword')} error={errors.oldPassword && (errors.oldPassword.message || t('validation.required'))}>
+        <Field label={t('profile.currentPassword')} error={fieldError(errors.oldPassword, t('validation.required'))}>
           <input type="password" className="field" autoComplete="current-password" {...form.register('oldPassword')} />
         </Field>
         <Field label={t('profile.newPassword')} error={errors.newPassword && t('validation.min', { count: 8 })}>

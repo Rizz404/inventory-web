@@ -13,7 +13,7 @@ import { ImageField } from '@/components/ImageField'
 import { TranslationFields } from '@/components/TranslationFields'
 import { UniqueHint } from '@/components/UniqueHint'
 import { useErrorMessage } from '@/lib/errors'
-import { applyServerErrors } from '@/lib/formErrors'
+import { applyServerErrors, fieldError } from '@/lib/formErrors'
 import { useInvalidate } from '@/lib/mutations'
 import { translationsSchema } from '@/lib/schema'
 import { fromTranslations, toTranslations, toTranslationUpdates } from '@/lib/translations'
@@ -53,8 +53,8 @@ export function CategoryForm({ category, onClose }: { category?: Category; onClo
     if (unique.taken) return form.setError('categoryCode', { type: 'server', message: t('form.taken') })
     const translations = category ? toTranslationUpdates(v.translations, initial) : toTranslations(v.translations, 'categoryName')
     const fields = {
-      // An empty parentId would be rejected as an unknown id; omit it instead.
-      parentId: v.parentId || undefined,
+      // On edit an empty parentId moves the category to the top level; on create it is omitted.
+      parentId: v.parentId || (category?.parentId ? '' : undefined),
       categoryCode: v.categoryCode,
       translations: translations.length ? translations : undefined,
       // Explicit "" asks the backend to delete the stored image.
@@ -76,7 +76,7 @@ export function CategoryForm({ category, onClose }: { category?: Category; onClo
     <FormDialog title={category ? t('categoryForm.edit', { code: category.categoryCode }) : t('categoryForm.new')} form={form} onSubmit={onSubmit} onClose={onClose} error={error}>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Field label={`${t('categories.code')} *`} error={errors.categoryCode && (errors.categoryCode.message || t('validation.required'))}>
+          <Field label={`${t('categories.code')} *`} error={fieldError(errors.categoryCode, t('validation.required'))}>
             <input className="field code uppercase" maxLength={20} autoComplete="off" {...form.register('categoryCode')} />
           </Field>
           <UniqueHint {...unique} />

@@ -67,7 +67,7 @@ export function ImageField({
           {shown && (removable || value instanceof File) && (
             <button type="button" className="btn btn-ghost h-8 text-danger" onClick={() => {
                 setProblem(null)
-                onChange(current ? null : undefined)
+                onChange(value instanceof File ? undefined : current ? null : undefined)
               }}>
               <Trash2 size={15} aria-hidden />
               {t('upload.remove')}

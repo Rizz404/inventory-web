@@ -13,6 +13,7 @@ import { DateRange, FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { ExportMenu } from '@/components/ExportMenu'
 import { PageHeader } from '@/components/PageHeader'
 import { EditRowButton, NewButton } from '@/components/RowButtons'
+import { WithDetail } from '@/components/WithDetail'
 import { RecordForm } from '@/features/maintenance/RecordForm'
 import { ScheduleForm } from '@/features/maintenance/ScheduleForm'
 import { ScheduleStateMenu } from '@/features/maintenance/ScheduleStateMenu'
@@ -235,7 +236,12 @@ function Schedules() {
           </>
         )}
       </ListToolbar>
-      {editing && <ScheduleForm schedule={editing === 'new' ? undefined : editing} assetId={s.assetId} onClose={() => setEditing(null)} />}
+      {editing === 'new' && <ScheduleForm assetId={s.assetId} onClose={() => setEditing(null)} />}
+      {editing && editing !== 'new' && (
+        <WithDetail item={editing} queryKey="schedules" fetch={(id) => api.schedules.get(id)} onClose={() => setEditing(null)}>
+          {(m) => <ScheduleForm schedule={m} onClose={() => setEditing(null)} />}
+        </WithDetail>
+      )}
       {del.banner}
       {del.bar}
       <DataTable
@@ -378,7 +384,12 @@ function Records() {
         />
         <DateRange from={s.fromDate} to={s.toDate} onChange={({ from, to }) => set({ fromDate: from, toDate: to })} />
       </ListToolbar>
-      {editing && <RecordForm record={editing === 'new' ? undefined : editing} assetId={s.assetId} onClose={() => setEditing(null)} />}
+      {editing === 'new' && <RecordForm assetId={s.assetId} onClose={() => setEditing(null)} />}
+      {editing && editing !== 'new' && (
+        <WithDetail item={editing} queryKey="records" fetch={(id) => api.records.get(id)} onClose={() => setEditing(null)}>
+          {(r) => <RecordForm record={r} onClose={() => setEditing(null)} />}
+        </WithDetail>
+      )}
       {del.banner}
       {del.bar}
       <DataTable

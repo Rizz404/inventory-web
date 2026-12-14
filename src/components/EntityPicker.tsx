@@ -117,7 +117,7 @@ export function EntityPicker({
     staleTime: 30_000,
   })
   const selected = useQuery({
-    queryKey: [kind, 'picked', value],
+    queryKey: [kind === 'asset' ? 'assets' : kind === 'user' ? 'users' : kind === 'category' ? 'categories' : 'locations', 'picked', value],
     queryFn: () => SOURCES[kind].get(value!),
     enabled: !!value,
     staleTime: 5 * 60_000,
@@ -152,7 +152,7 @@ export function EntityPicker({
           id={`${id}-input`}
           role="combobox"
           aria-expanded={open}
-          aria-controls={`${id}-list`}
+          aria-controls={open ? `${id}-list` : undefined}
           aria-autocomplete="list"
           aria-activedescendant={open && items[active] ? `${id}-opt-${active}` : undefined}
           aria-invalid={error ? true : undefined}
@@ -176,14 +176,17 @@ export function EntityPicker({
             if (e.key === 'ArrowDown') {
               e.preventDefault()
               setOpen(true)
-              setActive((a) => Math.min(a + 1, items.length - 1))
+              setActive((a) => Math.max(0, Math.min(a + 1, items.length - 1)))
             } else if (e.key === 'ArrowUp') {
               e.preventDefault()
               setActive((a) => Math.max(a - 1, 0))
             } else if (e.key === 'Enter' && open && items[active]) {
               e.preventDefault()
               pick(items[active])
-            } else if (e.key === 'Escape') {
+            } else if (e.key === 'Escape' && open) {
+              // Close only the list; the surrounding <dialog> must not receive this Escape.
+              e.preventDefault()
+              e.stopPropagation()
               setOpen(false)
               setText('')
             } else if (e.key === 'Tab') setOpen(false)
@@ -214,12 +217,14 @@ export function EntityPicker({
           className="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-rule bg-label py-1 shadow-[var(--shadow-label)]"
         >
           {results.isPending ? (
-            <li className="flex items-center gap-2 px-3 py-2 text-sm text-ink-2">
+            <li role="presentation" className="flex items-center gap-2 px-3 py-2 text-sm text-ink-2">
               <LoaderCircle size={14} className="animate-spin" aria-hidden />
               {t('common.loading')}
             </li>
           ) : items.length === 0 ? (
-            <li className="px-3 py-2 text-sm text-ink-2">{t('form.noMatches')}</li>
+            <li role="presentation" className="px-3 py-2 text-sm text-ink-2">
+              {t('form.noMatches')}
+            </li>
           ) : (
             items.map((item, i) => (
               <li
@@ -228,6 +233,9 @@ export function EntityPicker({
                 role="option"
                 aria-selected={item.id === value}
                 className={`flex cursor-pointer items-start gap-2 px-3 py-2 text-sm ${i === active ? 'bg-kraft-100' : ''}`}
+                ref={(el) => {
+                  if (i === active && el) el.scrollIntoView({ block: 'nearest' })
+                }}
                 onMouseEnter={() => setActive(i)}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => pick(item)}

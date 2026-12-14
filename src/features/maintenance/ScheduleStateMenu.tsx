@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '@/api/resources'
 import type { MaintenanceSchedule, ScheduleState } from '@/api/types'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { useErrorMessage } from '@/lib/errors'
 import { useInvalidate } from '@/lib/mutations'
 
 // Allowed transitions; Stopped and Completed are final in the UI (they can still be edited).
@@ -28,12 +29,18 @@ export function ScheduleStateMenu({ schedule }: { schedule: MaintenanceSchedule 
   const invalidate = useInvalidate()
   const [confirm, setConfirm] = useState<ScheduleState | null>(null)
   const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const message = useErrorMessage()
 
   async function change(state: ScheduleState) {
     setBusy(true)
+    setError(null)
     try {
       await api.schedules.update(schedule.id, { state })
       await invalidate('schedules')
+    } catch (e) {
+      setError(message(e))
+      throw e
     } finally {
       setBusy(false)
     }
@@ -52,12 +59,17 @@ export function ScheduleStateMenu({ schedule }: { schedule: MaintenanceSchedule 
             aria-label={label}
             title={label}
             disabled={busy}
-            onClick={() => (to === 'Stopped' ? setConfirm(to) : change(to))}
+            onClick={() => (to === 'Stopped' ? setConfirm(to) : change(to).catch(() => {}))}
           >
             <Icon size={15} />
           </button>
         )
       })}
+      {error && (
+        <span role="alert" className="text-xs text-danger">
+          {error}
+        </span>
+      )}
       {confirm && (
         <ConfirmDialog
           title={t('scheduleAction.stop', { title: schedule.title })}

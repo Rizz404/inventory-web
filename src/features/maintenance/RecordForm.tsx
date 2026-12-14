@@ -27,7 +27,7 @@ const schema = z
     scheduleId: z.string(),
     maintenanceDate: requiredDate,
     completionDate: optionalDate,
-    durationMinutes: optionalPositive,
+    durationMinutes: optionalPositive.refine((n) => n === undefined || Number.isInteger(n)),
     performer: z.enum(['user', 'vendor']),
     performedByUser: z.string().optional(),
     performedByVendor: z.string().trim().max(150),
@@ -51,6 +51,8 @@ export function RecordForm({ record, assetId, scheduleId, onClose }: { record?: 
   const message = useErrorMessage()
   const invalidate = useInvalidate()
   const [error, setError] = useState<string | null>(null)
+  // Set once the record is saved, so a failed follow-up PATCH never creates a second record on retry.
+  const [savedId, setSavedId] = useState<string | null>(record?.id ?? null)
   const initial = fromTranslations(['title', 'notes'], record?.translations)
   const form = useForm<Input, unknown, Output>({
     resolver: zodResolver(schema),
@@ -84,13 +86,14 @@ export function RecordForm({ record, assetId, scheduleId, onClose }: { record?: 
   async function onSubmit(v: Output) {
     setError(null)
     const body = {
-      scheduleId: v.scheduleId || undefined,
+      // Empty unlinks the schedule on edit (the backend nulls "").
+      scheduleId: v.scheduleId || (record?.scheduleId ? '' : undefined),
       maintenanceDate: v.maintenanceDate,
       completionDate: v.completionDate,
       durationMinutes: v.durationMinutes,
       // Omitting the performer makes the backend record the current user.
-      performedByUser: v.performer === 'user' ? v.performedByUser : undefined,
-      performedByVendor: v.performer === 'vendor' ? v.performedByVendor : undefined,
+      performedByUser: v.performer === 'user' ? v.performedByUser : record?.performedByUserId ? '' : undefined,
+      performedByVendor: v.performer === 'vendor' ? v.performedByVendor : record?.performedByVendor ? '' : undefined,
       result: v.result,
       actualCost: v.actualCost,
     }
@@ -98,12 +101,14 @@ export function RecordForm({ record, assetId, scheduleId, onClose }: { record?: 
       if (record) {
         const tr = toTranslationUpdates(v.translations, initial)
         await api.records.update(record.id, { ...body, translations: tr.length ? (tr as { langCode: string; title: string }[]) : undefined })
-      } else {
-        await api.records.create({
+      } else if (!savedId) {
+        const created = await api.records.create({
           ...body,
           assetId: v.assetId,
           translations: toTranslations(v.translations, 'title') as { langCode: string; title: string; notes?: string }[],
         })
+        setSavedId(created.data.id)
+        await invalidate('records')
       }
       if (v.completeSchedule && v.scheduleId) await api.schedules.update(v.scheduleId, { state: 'Completed' })
       await invalidate('records')

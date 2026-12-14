@@ -10,6 +10,7 @@ import { DataTable, type Column } from '@/components/DataTable'
 import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { EditRowButton, NewButton } from '@/components/RowButtons'
+import { WithDetail } from '@/components/WithDetail'
 import { CategoryForm } from '@/features/categories/CategoryForm'
 import { Empty } from '@/components/QueryState'
 import { formatDate } from '@/format'
@@ -104,7 +105,12 @@ function CategoriesPage() {
   return (
     <>
       <PageHeader title={t('nav.categories')} actions={canWrite && <NewButton onClick={() => setEditing('new')}>{t('categoryForm.new')}</NewButton>} />
-      {editing && <CategoryForm category={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
+      {editing === 'new' && <CategoryForm onClose={() => setEditing(null)} />}
+      {editing && editing !== 'new' && (
+        <WithDetail item={editing} queryKey="categories" fetch={(id) => api.categories.get(id)} onClose={() => setEditing(null)}>
+          {(c) => <CategoryForm category={c} onClose={() => setEditing(null)} />}
+        </WithDetail>
+      )}
       <ListToolbar
         search={s.search}
         onSearch={(search) => set({ search })}

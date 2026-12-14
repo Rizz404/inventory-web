@@ -31,7 +31,7 @@ export function EditMovementForm({ movement: m, onClose }: { movement: AssetMove
   const message = useErrorMessage()
   const invalidate = useInvalidate()
   const [error, setError] = useState<string | null>(null)
-  const initial = fromTranslations(['notes'], m.translations ?? (m.notes ? [{ langCode: 'en-US', notes: m.notes }] : []))
+  const initial = fromTranslations(['notes'], m.translations)
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { toLocationId: m.toLocationId ?? undefined, toUserId: m.toUserId ?? undefined, translations: initial },

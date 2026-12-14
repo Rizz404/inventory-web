@@ -16,7 +16,8 @@ import { useErrorMessage } from '@/lib/errors'
 import { chunk } from '@/lib/list'
 import { useInvalidate } from '@/lib/mutations'
 import { optionalDate, translationsSchema } from '@/lib/schema'
-import { emptyTranslations, fromTranslations, toTranslations } from '@/lib/translations'
+import { emptyTranslations, fromTranslations, toTranslations, toTranslationUpdates } from '@/lib/translations'
+import i18n from '@/i18n'
 
 const TR = { title: { max: 200 }, message: { max: 2000 } }
 
@@ -32,7 +33,7 @@ const schema = z
   .superRefine((v, ctx) => {
     // Title and message are both required wherever a language is filled.
     for (const [lang, row] of Object.entries(v.translations) as [string, { title: string; message: string }][]) {
-      if (row.title.trim() && !row.message.trim()) ctx.addIssue({ code: 'custom', path: ['translations', lang, 'message'], message: 'required' })
+      if (row.title.trim() && !row.message.trim()) ctx.addIssue({ code: 'custom', path: ['translations', lang, 'message'], message: i18n.t('validation.required') })
     }
   })
 type Input = z.input<typeof schema>
@@ -45,7 +46,7 @@ export function NotificationForm({ notification, userId, onClose }: { notificati
   const invalidate = useInvalidate()
   const [error, setError] = useState<string | null>(null)
   const [adding, setAdding] = useState<string | undefined>()
-  const initial = fromTranslations(['title', 'message'], notification?.translations ?? (notification ? [{ langCode: 'en-US', title: notification.title, message: notification.message }] : []))
+  const initial = fromTranslations(['title', 'message'], notification?.translations)
   const form = useForm<Input, unknown, Output>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -65,7 +66,8 @@ export function NotificationForm({ notification, userId, onClose }: { notificati
     const expiresAt = v.expiresAt ? new Date(`${v.expiresAt}T23:59:59`).toISOString() : undefined
     try {
       if (notification) {
-        await api.notifications.update(notification.id, { priority: v.priority, expiresAt, translations })
+        const changed = toTranslationUpdates(v.translations, initial) as { langCode: string; title: string; message: string }[]
+        await api.notifications.update(notification.id, { priority: v.priority, expiresAt, translations: changed.length ? changed : undefined })
       } else {
         const items = v.userIds.map((u) => ({ userId: u, type: v.type, priority: v.priority, expiresAt, translations }))
         if (items.length === 1) await api.notifications.create(items[0])

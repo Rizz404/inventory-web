@@ -10,6 +10,7 @@ import { DataTable, type Column } from '@/components/DataTable'
 import { ListToolbar } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { EditRowButton, NewButton } from '@/components/RowButtons'
+import { WithDetail } from '@/components/WithDetail'
 import { LocationForm } from '@/features/locations/LocationForm'
 import { Empty } from '@/components/QueryState'
 import { formatDate } from '@/format'
@@ -87,7 +88,12 @@ function LocationsPage() {
   return (
     <>
       <PageHeader title={t('nav.locations')} actions={canWrite && <NewButton onClick={() => setEditing('new')}>{t('locations.new')}</NewButton>} />
-      {editing && <LocationForm location={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
+      {editing === 'new' && <LocationForm onClose={() => setEditing(null)} />}
+      {editing && editing !== 'new' && (
+        <WithDetail item={editing} queryKey="locations" fetch={(id) => api.locations.get(id)} onClose={() => setEditing(null)}>
+          {(l) => <LocationForm location={l} onClose={() => setEditing(null)} />}
+        </WithDetail>
+      )}
       <ListToolbar
         search={s.search}
         onSearch={(search) => set({ search })}
