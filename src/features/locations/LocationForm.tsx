@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { api } from '@/api/resources'
 import type { Location } from '@/api/types'
 import { Field } from '@/components/Field'
+import { MapView } from '@/components/map/MapView'
 import { FormDialog } from '@/components/FormDialog'
 import { TranslationFields } from '@/components/TranslationFields'
 import { UniqueHint } from '@/components/UniqueHint'
@@ -57,7 +58,8 @@ export function LocationForm({ location, onClose, onSaved }: { location?: Locati
     },
   })
   const { errors } = form.formState
-  const code = useWatch({ control: form.control, name: 'locationCode' })
+  const [code, lat, lng] = useWatch({ control: form.control, name: ['locationCode', 'latitude', 'longitude'] })
+  const picked = lat !== '' && lng !== '' && lat != null && lng != null && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)) ? { lat: Number(lat), lng: Number(lng) } : null
   const unique = useUniqueCheck('locationCode', code, (v) => api.locations.codeExists(v), location?.locationCode)
 
   async function onSubmit(v: Output) {
@@ -116,6 +118,18 @@ export function LocationForm({ location, onClose, onSaved }: { location?: Locati
           <input type="number" step="any" inputMode="decimal" className="field" placeholder="106.8456" {...form.register('longitude')} />
         </Field>
       </fieldset>
+      <div>
+        <MapView
+          label={t('map.pickerLabel')}
+          height={240}
+          picked={picked}
+          onPick={(p) => {
+            form.setValue('latitude', p.lat, { shouldDirty: true, shouldValidate: true })
+            form.setValue('longitude', p.lng, { shouldDirty: true, shouldValidate: true })
+          }}
+        />
+        <p className="mt-1 text-xs text-ink-2">{t('map.pickerHint')}</p>
+      </div>
       <TranslationFields legend={t('locations.name')} fields={[{ name: 'locationName', label: t('locations.name'), max: 100, required: true }]} />
     </FormDialog>
   )

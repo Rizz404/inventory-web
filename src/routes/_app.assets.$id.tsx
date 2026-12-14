@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { ArrowLeft, ArrowLeftRight, CalendarPlus, ClipboardCheck, Pencil, QrCode, Trash2, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, CalendarPlus, ClipboardCheck, Copy, Pencil, QrCode, Trash2, TriangleAlert } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/api/resources'
@@ -13,6 +13,7 @@ import { ThermalLabel } from '@/components/ThermalLabel'
 import { Waybill } from '@/components/Waybill'
 import { AssetForm } from '@/features/assets/AssetForm'
 import { AssetPhotos } from '@/features/assets/AssetPhotos'
+import { DuplicateWizard } from '@/features/assets/DuplicateWizard'
 import { IssueReportForm } from '@/features/issues/IssueReportForm'
 import { RecordForm } from '@/features/maintenance/RecordForm'
 import { ScheduleForm } from '@/features/maintenance/ScheduleForm'
@@ -40,7 +41,7 @@ function AssetDetail() {
   )
 }
 
-type Dialog = 'edit' | 'delete' | 'move' | 'report' | 'schedule' | 'record' | null
+type Dialog = 'edit' | 'delete' | 'move' | 'report' | 'schedule' | 'record' | 'duplicate' | null
 
 function AssetBody({ asset: a }: { asset: Asset }) {
   const { t } = useTranslation()
@@ -100,6 +101,9 @@ function AssetBody({ asset: a }: { asset: Asset }) {
             <>
               <Action icon={<Pencil size={15} />} onClick={() => setOpen('edit')}>
                 {t('common.edit')}
+              </Action>
+              <Action icon={<Copy size={15} />} onClick={() => setOpen('duplicate')}>
+                {t('duplicate.open')}
               </Action>
               <button type="button" className="btn text-danger hover:bg-danger-tint" onClick={() => setOpen('delete')}>
                 <Trash2 size={15} aria-hidden />
@@ -165,6 +169,7 @@ function AssetBody({ asset: a }: { asset: Asset }) {
 
       {open === 'edit' && <AssetForm asset={a} onClose={close} />}
       {open === 'move' && <MovementForm assetId={a.id} onClose={close} />}
+      {open === 'duplicate' && <DuplicateWizard source={a} onClose={close} />}
       {open === 'report' && <IssueReportForm assetId={a.id} onClose={close} />}
       {open === 'schedule' && <ScheduleForm assetId={a.id} onClose={close} />}
       {open === 'record' && <RecordForm assetId={a.id} onClose={close} />}

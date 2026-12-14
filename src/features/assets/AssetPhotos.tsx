@@ -96,7 +96,7 @@ export function AssetPhotos({ asset, canEdit }: { asset: Asset; canEdit: boolean
               {canEdit && (
                 <button
                   type="button"
-                  className="btn absolute top-1 right-1 h-7 w-7 px-0 opacity-90 focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                  className="btn absolute top-1 right-1 h-7 w-7 px-0 opacity-90 focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
                   aria-label={t('photos.remove', { n: i + 1 })}
                   onClick={() => setRemoving(img.id)}
                 >
@@ -190,7 +190,7 @@ export function TemplateGallery({ onClose, onPick }: { onClose: () => void; onPi
           {items.map((img) => (
             <li key={img.id} className="aspect-square overflow-hidden rounded-md border border-rule">
               {onPick ? (
-                <button type="button" className="size-full" onClick={() => onPick(img.imageUrl)} aria-label={t('photos.use')}>
+                <button type="button" className="size-full" onClick={() => onPick(img.imageUrl)} aria-label={`${t('photos.use')} ${items.indexOf(img) + 1}`}>
                   <img src={img.imageUrl} alt="" loading="lazy" className="size-full object-cover" />
                 </button>
               ) : (

@@ -27,6 +27,10 @@ FORM: Waybill & Asset Label, grounded candidate 6 of 7 (assigned by roll), seed:
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
+## Finish review (2026-12-14)
+
+Verdict: **ships, with a pending authenticated visual pass.** Rendered at 1440×900 and 375×812: sign-in and password reset match the direction contract (kraft panel, thermal sample label with perforated edge, single sticker-orange action, ink-on-orange, B612 Mono only on codes, no overflow at 375px, visible focus ring). Authenticated screens were reviewed in code and by an accessibility audit (drawer modal behaviour, 3:1 field borders, reduced-motion spinners, popovers kept on screen, chart colours ≥3:1) but not screenshotted, because signing in was out of scope for automated browsing. DESIGN.md and `.impeccable/design.json` document the system. No raster assets ship besides the inline sample Data Matrix (generated SVG) and fonts already in the repo.
+
 ## Unresolved
 
 Exact font files (OCR-B licensing vs a free substitute), dark mode (not in first build).

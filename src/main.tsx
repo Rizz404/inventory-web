@@ -3,7 +3,7 @@ import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ApiError } from './api/client'
-import './i18n'
+import { i18nReady } from './i18n'
 import './index.css'
 import { routeTree } from './routeTree.gen'
 
@@ -30,6 +30,8 @@ declare module '@tanstack/react-router' {
     router: typeof router
   }
 }
+
+await i18nReady
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

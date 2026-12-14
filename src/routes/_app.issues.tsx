@@ -11,6 +11,8 @@ import { IssueStatusChip, PriorityChip } from '@/components/Chip'
 import { DataTable, type Column } from '@/components/DataTable'
 import { DateRange, FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { ExportMenu } from '@/components/ExportMenu'
+import { ImportButton } from '@/components/ImportButton'
+import { InsightsLink } from '@/components/InsightsLink'
 import { PageHeader } from '@/components/PageHeader'
 import { NewButton } from '@/components/RowButtons'
 import { IssueReportForm } from '@/features/issues/IssueReportForm'
@@ -139,6 +141,8 @@ function IssuesPage() {
         title={t('nav.issues')}
         actions={
           <>
+          {can('issues.triage') && <InsightsLink resource="issues" />}
+          {can('issues.import') && <ImportButton kind="issues" />}
           {can('issues.create') && <NewButton onClick={() => setReporting(true)}>{t('issueForm.open')}</NewButton>}
           {can('issues.export') && (
             <ExportMenu

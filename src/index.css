@@ -47,6 +47,8 @@
   --color-ink-3: #6b6860; /* tertiary / placeholder, 5.3:1 on paper */
   --color-rule: #dcdad3;
   --color-rule-strong: #b9b6ac;
+  /* Input borders need 3:1 against white (WCAG 1.4.11): 3.8:1. */
+  --color-field-border: #868379;
 
   /* Kraft cardboard: second neutral layer (rail) */
   --color-kraft: #8a6a48;
@@ -86,6 +88,12 @@
     font-size: 0.9375rem;
     line-height: 1.5;
   }
+  /* Japanese has no spaces between words: break long runs and keep kinsoku line-break rules. */
+  html:lang(ja) body {
+    line-break: strict;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
   ::selection {
     background: var(--color-sticker);
     color: var(--color-ink);
@@ -121,8 +129,19 @@
     ::before,
     ::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
+    /* Loading spinners still turn, slowly, so progress stays visible. */
+    .animate-spin {
+      animation: spin 1.5s linear infinite !important;
+    }
+  }
+  html {
+    /* Keep focused elements clear of the sticky top bar, bulk bar and phone tab bar. */
+    scroll-padding-top: 8rem;
+    scroll-padding-bottom: 5rem;
   }
 }
 
@@ -161,7 +180,7 @@
   }
 
   .field {
-    @apply block h-9 w-full rounded-md border border-rule-strong bg-label px-3 text-sm text-ink placeholder:text-ink-3;
+    @apply block h-9 w-full rounded-md border border-field-border bg-label px-3 text-sm text-ink placeholder:text-ink-3;
     &:focus-visible {
       outline-offset: 0;
     }

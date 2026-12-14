@@ -16,6 +16,7 @@ import { WithDetail } from '@/components/WithDetail'
 import { NotificationForm } from '@/features/notifications/NotificationForm'
 import { BulkBar } from '@/components/DataTable'
 import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
+import { InsightsLink } from '@/components/InsightsLink'
 import { PageHeader } from '@/components/PageHeader'
 import { Empty } from '@/components/QueryState'
 import { formatDate, formatDateTime } from '@/format'
@@ -99,6 +100,7 @@ function NotificationsPage() {
         title={t('nav.notifications')}
         actions={
           <>
+            {can('notifications.statistics') && <InsightsLink resource="notifications" />}
             {manage && <NewButton onClick={() => setEditing('new')}>{t('notificationForm.new')}</NewButton>}
             {!other && (
               <button type="button" className="btn" disabled={markingAll || !unread.data} onClick={markAll}>

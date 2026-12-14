@@ -228,7 +228,7 @@ function AssetChip({ id, onRemove }: { id: string; onRemove?: () => void }) {
     <span className="inline-flex h-7 items-center gap-1 rounded-sm border border-rule-strong bg-label pr-1 pl-2 text-sm">
       <span className="code font-bold">{q?.assetTag ?? '…'}</span>
       {onRemove && (
-        <button type="button" className="grid size-5 place-items-center rounded-sm hover:bg-kraft-100" aria-label={t('moveForm.remove', { tag: q?.assetTag ?? '' })} onClick={onRemove}>
+        <button type="button" className="grid size-6 place-items-center rounded-sm hover:bg-kraft-100" aria-label={t('moveForm.remove', { tag: q?.assetTag ?? '' })} onClick={onRemove}>
           <X size={12} />
         </button>
       )}

@@ -8,6 +8,9 @@ import type { Location } from '@/api/types'
 import { requireRole, useCan } from '@/auth'
 import { DataTable, type Column } from '@/components/DataTable'
 import { ListToolbar } from '@/components/ListToolbar'
+import { ImportButton } from '@/components/ImportButton'
+import { InsightsLink } from '@/components/InsightsLink'
+import { MapView } from '@/components/map/MapView'
 import { PageHeader } from '@/components/PageHeader'
 import { EditRowButton, NewButton } from '@/components/RowButtons'
 import { WithDetail } from '@/components/WithDetail'
@@ -87,7 +90,13 @@ function LocationsPage() {
 
   return (
     <>
-      <PageHeader title={t('nav.locations')} actions={canWrite && <NewButton onClick={() => setEditing('new')}>{t('locations.new')}</NewButton>} />
+      <PageHeader title={t('nav.locations')} actions={
+          <>
+            <InsightsLink resource="locations" />
+            {canWrite && <ImportButton kind="locations" />}
+            {canWrite && <NewButton onClick={() => setEditing('new')}>{t('locations.new')}</NewButton>}
+          </>
+        } />
       {editing === 'new' && <LocationForm onClose={() => setEditing(null)} />}
       {editing && editing !== 'new' && (
         <WithDetail item={editing} queryKey="locations" fetch={(id) => api.locations.get(id)} onClose={() => setEditing(null)}>
@@ -101,6 +110,7 @@ function LocationsPage() {
         filtered={!!s.search}
         onClear={() => navigate({ search: {} })}
       />
+      <LocationsMap />
       {del.banner}
       {del.bar}
       <DataTable
@@ -139,5 +149,30 @@ function Coordinates({ location: l }: { location: Location }) {
     <span className="code text-xs">
       {l.latitude.toFixed(5)}, {l.longitude.toFixed(5)}
     </span>
+  )
+}
+
+/** Locations with coordinates on a map (LOC-1); the table below lists the same places as text. */
+function LocationsMap() {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const q = useQuery({
+    queryKey: ['locations', 'map'],
+    queryFn: () => api.locations.list({ limit: 100 }),
+    enabled: open,
+    select: (r) =>
+      (r.data ?? [])
+        .filter((l) => l.latitude != null && l.longitude != null)
+        .map((l) => ({ id: l.id, lat: l.latitude!, lng: l.longitude!, label: `${l.locationCode} · ${l.locationName}`, sub: [l.building, l.floor].filter(Boolean).join(' · ') })),
+  })
+  return (
+    <details className="mb-4" onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
+      <summary className="btn w-fit cursor-pointer list-none">{t('map.showLocations')}</summary>
+      {open && (
+        <div className="mt-3">
+          <MapView label={t('map.locationsLabel', { count: q.data?.length ?? 0 })} pins={q.data ?? []} />
+        </div>
+      )}
+    </details>
   )
 }

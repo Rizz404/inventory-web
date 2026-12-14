@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T07:30:00Z",
+  "title": "Design System: Inventory",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "Paper" },
+      "label": { "role": "neutral", "displayName": "Label White" },
+      "ink": { "role": "neutral", "displayName": "Ink" },
+      "kraft-200": { "role": "tertiary", "displayName": "Kraft Cardboard" },
+      "sticker": { "role": "primary", "displayName": "Priority Sticker Orange" },
+      "ledger": { "role": "secondary", "displayName": "Ledger Green" },
+      "danger": { "role": "neutral", "displayName": "Danger Red" }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Page titles." },
+      "stat": { "displayName": "Stat", "purpose": "Numbers in statistics tiles, tabular figures." },
+      "code": { "displayName": "Code", "purpose": "Asset tags, serials and codes only." }
+    },
+    "shadows": [
+      { "name": "label", "value": "0 1px 2px rgb(21 21 21 / 0.06), 0 6px 16px -6px rgb(21 21 21 / 0.14)", "purpose": "Thermal label, active rail item, dialogs, menus, bulk bar." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Drawer slide on phones; motion is otherwise limited to spinners and skeletons and respects reduced motion." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action per screen.",
+      "html": "<button class=\"ds-btn-primary\">New asset</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 5px; border: 1px solid var(--color-sticker, #ff5a1f); background: var(--color-sticker, #ff5a1f); color: var(--color-ink, #151515); font: 500 0.875rem Archivo, system-ui, sans-serif; } .ds-btn-primary:hover { background: var(--color-sticker-hover, #f04a0f); } .ds-btn-primary:focus-visible { outline: 2px solid #151515; outline-offset: 2px; }"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Secondary actions such as Export or Edit.",
+      "html": "<button class=\"ds-btn\">Export</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 5px; border: 1px solid var(--color-rule-strong, #b9b6ac); background: #fff; color: #151515; font: 500 0.875rem Archivo, system-ui, sans-serif; } .ds-btn:hover { background: var(--color-kraft-100, #efe6d6); } .ds-btn:focus-visible { outline: 2px solid #151515; outline-offset: 2px; }"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Standard text input.",
+      "html": "<input class=\"ds-field\" placeholder=\"Search assets\" />",
+      "css": ".ds-field { height: 36px; width: 240px; padding: 0 12px; border-radius: 5px; border: 1px solid #b9b6ac; background: #fff; color: #151515; font: 0.875rem Archivo, system-ui, sans-serif; caret-color: #b0380b; } .ds-field::placeholder { color: #6b6860; } .ds-field:focus-visible { outline: 2px solid #151515; outline-offset: 0; }"
+    },
+    {
+      "name": "Status Chips",
+      "kind": "chip",
+      "refersTo": "chip-ok",
+      "description": "OK, attention, sticker and gone tones.",
+      "html": "<span class=\"ds-chip ds-ok\">Active</span> <span class=\"ds-chip ds-att\">In maintenance</span> <span class=\"ds-chip ds-stk\">Critical</span> <span class=\"ds-chip ds-gone\">Lost</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 3px; font: 600 0.75rem Archivo, system-ui, sans-serif; } .ds-ok { background: #dcefe8; color: #1f6f5c; } .ds-att { background: #ffe7dc; color: #b0380b; } .ds-stk { background: #ff5a1f; color: #151515; } .ds-gone { background: #151515; color: #f7f7f4; }"
+    },
+    {
+      "name": "Thermal Label",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Signature asset identity: Data Matrix, OCR tag, perforated edge.",
+      "html": "<div class=\"ds-label\"><div class=\"ds-dm\"></div><div><p class=\"ds-tag\">LAP-00042</p><p class=\"ds-name\">ThinkPad T14 Gen 4</p><p class=\"ds-meta\">Warehouse A · Sari W.</p></div></div>",
+      "css": ".ds-label { position: relative; display: flex; gap: 16px; padding: 16px; border-radius: 5px; background: #fff; color: #151515; box-shadow: 0 1px 2px rgb(21 21 21 / 0.06), 0 6px 16px -6px rgb(21 21 21 / 0.14); width: 360px; font-family: Archivo, system-ui, sans-serif; } .ds-label::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: radial-gradient(circle, #f7f7f4 1.5px, transparent 1.6px) 0 0 / 8px 2px repeat-x; } .ds-dm { width: 96px; height: 96px; background: repeating-conic-gradient(#151515 0 25%, #fff 0 50%) 0 0 / 12px 12px; } .ds-tag { margin: 0; font: 700 1.1rem 'B612 Mono', ui-monospace, monospace; letter-spacing: 0.02em; } .ds-name { margin: 4px 0 0; font-weight: 600; } .ds-meta { margin: 8px 0 0; color: #4a4843; font-size: 0.875rem; }"
+    },
+    {
+      "name": "Waybill Strip",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Signature movement row: FROM → TO.",
+      "html": "<div class=\"ds-wb\"><span class=\"ds-stop\">Warehouse A</span><span class=\"ds-arrow\">→</span><span class=\"ds-stop\">HQ 3F · Sari W.</span></div>",
+      "css": ".ds-wb { display: flex; align-items: center; gap: 8px; font: 0.875rem Archivo, system-ui, sans-serif; color: #151515; } .ds-stop { border: 1px solid #dcdad3; border-radius: 3px; padding: 2px 6px; } .ds-arrow { color: #b0380b; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Waybill & Asset Label",
+    "overview": "Every asset is a printed thermal label and every movement is a waybill with an origin and a destination. The interface is a warehouse desk: white label stock on pale paper, a kraft-cardboard rail for navigation, ink-black text, and one loud colour, the orange priority sticker, saved for what needs action.",
+    "keyCharacteristics": [
+      "Thermal-label white surfaces on paper, kraft rail as the second neutral layer.",
+      "One attention colour (sticker orange) for primary actions, critical and expiring states.",
+      "Ledger green for OK/active, solid black for gone (disposed, lost, stopped).",
+      "OCR-style mono only for codes: asset tags, serials, location and category codes.",
+      "Hairline rules and square-ish corners; the perforated edge appears only on label surfaces.",
+      "Standard web controls everywhere; no custom-drawn inputs."
+    ],
+    "rules": [
+      { "name": "The One Sticker Rule", "body": "Sticker orange marks the single most important action or the states that need someone now. If more than one thing on a screen is orange, one of them is wrong.", "section": "colors" },
+      { "name": "The Ink-On-Orange Rule", "body": "Text on sticker orange is always ink (#151515); white on orange fails contrast.", "section": "colors" },
+      { "name": "The Codes-Only Mono Rule", "body": "B612 Mono is used for identifiers a person might type or scan and nothing else.", "section": "typography" },
+      { "name": "The Lift-Means-Label Rule", "body": "Only things that behave like a physical label or float above the page get the shadow.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do render asset identity as the thermal label and movements as waybill strips wherever they appear.",
+      "Do use B612 Mono for every tag, serial and code, and only for those.",
+      "Do keep sticker orange for the primary action and states that need action now, with ink text on it.",
+      "Do pair every chart and map with a text alternative (table or list).",
+      "Do keep standard web controls; style them, don't replace them."
+    ],
+    "donts": [
+      "Don't use white text on sticker orange.",
+      "Don't add shadows to ordinary panels or tables.",
+      "Don't put the perforated edge on anything that is not a label.",
+      "Don't introduce a blue accent or a white sidebar.",
+      "Don't set prose or labels in the mono face."
+    ]
+  }
+}

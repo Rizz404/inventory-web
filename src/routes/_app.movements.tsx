@@ -8,6 +8,7 @@ import type { AssetMovement } from '@/api/types'
 import { requireRole, useCan } from '@/auth'
 import { DateRange, FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { ExportMenu } from '@/components/ExportMenu'
+import { InsightsLink } from '@/components/InsightsLink'
 import { PageHeader } from '@/components/PageHeader'
 import { EditRowButton, NewButton } from '@/components/RowButtons'
 import { WithDetail } from '@/components/WithDetail'
@@ -107,6 +108,7 @@ function MovementsPage() {
         title={t('nav.movements')}
         actions={
           <>
+          <InsightsLink resource="movements" />
           {canWrite && <NewButton onClick={() => setCreating(true)}>{t('moveForm.new')}</NewButton>}
           {can('movements.export') && (
             <ExportMenu

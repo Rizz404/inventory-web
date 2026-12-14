@@ -25,10 +25,10 @@ export function AuthLayout({ children }: { children: ReactNode }) {
               matrix={<SampleMatrix seed="FJ-LAP-0142" />}
               meta={
                 <span className="code inline-flex items-center gap-1.5">
-                  WH-A/F2 <ArrowRight size={14} aria-label="to" /> HQ-3F
+                  WH-A/F2 <ArrowRight size={14} aria-label={t('movement.to')} /> HQ-3F
                 </span>
               }
-              sticker={<span className="rounded-sm bg-ledger-tint px-1.5 py-0.5 text-xs font-semibold text-ledger">Active</span>}
+              sticker={<span className="rounded-sm bg-ledger-tint px-1.5 py-0.5 text-xs font-semibold text-ledger">{t('assetStatus.Active')}</span>}
             />
             <figcaption className="mt-3 rotate-1 text-sm">{t('auth.sampleLabel')}</figcaption>
           </figure>
