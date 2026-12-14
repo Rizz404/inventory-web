@@ -1,17 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, type LinkProps } from '@tanstack/react-router'
 import { CalendarClock, ShieldAlert, TriangleAlert } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/api/resources'
 import type { IssuePriority, User } from '@/api/types'
 import { useUser } from '@/auth'
-import { AssetTable } from '@/components/AssetTable'
 import { PriorityChip, StickerChip } from '@/components/Chip'
 import { PageHeader } from '@/components/PageHeader'
+import { PersonalStats } from '@/components/PersonalStats'
 import { ErrorPanel, Loading } from '@/components/QueryState'
 import { Waybill } from '@/components/Waybill'
 import { formatDate, formatNumber, warrantyState } from '@/format'
+import { notificationLink } from '@/lib/notificationLink'
+import { usePersonalStats } from '@/lib/stats'
 
 export const Route = createFileRoute('/_app/')({
   component: Dashboard,
@@ -22,16 +24,86 @@ function Dashboard() {
   const { t } = useTranslation()
   return (
     <>
-      <PageHeader title={t(user.role === 'Employee' ? 'nav.myAssets' : 'nav.dashboard')} />
+      <PageHeader title={t('nav.dashboard')} />
       {user.role === 'Employee' ? <EmployeeView user={user} /> : <OpsView />}
     </>
   )
 }
 
 function EmployeeView({ user }: { user: User }) {
-  // Employees see what they hold; the full dashboard is operations data.
-  const [page, setPage] = useState(1)
-  return <AssetTable filters={{ assignedTo: user.id }} page={page} onPage={setPage} />
+  // Built from personal statistics and own notifications, not global operations data (DASH-2).
+  const { t } = useTranslation()
+  const stats = usePersonalStats()
+  const count = stats.data?.assets.total.count
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-ink-2">
+          {t('employeeHome.greeting', { name: user.fullName.split(' ')[0] })}
+          {count !== undefined && <> {t('employeeHome.holding', { count })}</>}
+        </p>
+        <span className="flex flex-wrap gap-2">
+          <Link to="/assets" search={{ mine: true }} className="btn">
+            {t('employeeHome.allMyAssets')}
+          </Link>
+          <Link to="/scan" className="btn btn-primary">
+            {t('nav.scan')}
+          </Link>
+        </span>
+      </div>
+      <PersonalStats compact />
+      <UnreadNotifications />
+    </div>
+  )
+}
+
+function UnreadNotifications() {
+  const { t } = useTranslation()
+  const role = useUser()!.role
+  const q = useQuery({
+    queryKey: ['notifications', 'cursor', { isRead: false, limit: 5 }],
+    queryFn: () => api.notifications.cursor({ isRead: false, limit: 5 }),
+    select: (r) => r.data ?? [],
+  })
+  return (
+    <section>
+      <div className="mb-2 flex items-baseline justify-between gap-2">
+        <h2 className="font-semibold">{t('employeeHome.unreadNotifications')}</h2>
+        <Link to="/notifications" className="text-sm text-ink-2 underline hover:text-ink">
+          {t('employeeHome.allNotifications')}
+        </Link>
+      </div>
+      <div className="panel px-4">
+        {q.isPending ? (
+          <Loading className="px-0" />
+        ) : q.isError ? (
+          <div className="py-4">
+            <ErrorPanel error={q.error} onRetry={() => q.refetch()} />
+          </div>
+        ) : q.data.length === 0 ? (
+          <p className="py-6 text-ink-2">{t('employeeHome.noNotifications')}</p>
+        ) : (
+          <ul className="divide-y divide-rule">
+            {q.data.map((n) => {
+              const link = notificationLink(n, role)
+              return (
+                <li key={n.id} className="py-3">
+                  {link ? (
+                    <Link {...(link as LinkProps)} className="font-medium hover:underline">
+                      {n.title}
+                    </Link>
+                  ) : (
+                    <span className="font-medium">{n.title}</span>
+                  )}
+                  <p className="text-sm text-ink-2">{n.message}</p>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
+    </section>
+  )
 }
 
 function OpsView() {

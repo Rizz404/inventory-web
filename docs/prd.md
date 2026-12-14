@@ -373,6 +373,9 @@ These are gaps in `inventory-api` found at the baseline revision. The web works 
 | B11 | Employees cannot update their own issue reports (close, reopen, add details). | Employees can only create and follow. | Low |
 | B12 | Validation error `field` is the Go struct name, not the JSON key. | Field map per form. | Low |
 | B13 | `documentation/api_filtering_sorting_guide.md` is out of date (envelope, sort names, endpoints that do not exist). | Use the code as the source of truth. | Low |
+| B14 | `PATCH /users/profile` and `PATCH /users/:id` accept `phoneNumber` but `ToModelUserUpdateMap` never writes it, so phone numbers can only be set on create. | Phone is read-only on edit forms. | Low |
+| B15 | Offset and cursor lists omit `data` entirely when empty (`omitempty`), and nil slices inside statistics serialise as `null`. | Treat a missing or null list as empty. | Low |
+| B16 | `dateTo` on scan logs, issues and movements compares `<= dateTo 00:00`, so the chosen end day is excluded. | Send the following day. | Low |
 
 ## 9. Risks
 
