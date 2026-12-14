@@ -122,6 +122,8 @@ const id: Messages = {
     none: '—',
     notFound: 'Halaman tidak ditemukan',
     toDashboard: 'Ke dasbor',
+    notAvailable: 'Belum tersedia',
+    notAvailableHint: 'Halaman ini masih dibangun. Menu lainnya sudah bisa dipakai.',
   },
   validation: {
     required: 'Wajib diisi',

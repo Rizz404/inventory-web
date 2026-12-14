@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { Messages } from '@/i18n/en'
 import { PageHeader } from './PageHeader'
@@ -8,7 +9,13 @@ export function Pending({ title }: { title: keyof Messages['nav'] }) {
   return (
     <>
       <PageHeader title={t(`nav.${title}`)} />
-      <div className="panel p-8 text-ink-2">{t('common.loading')}</div>
+      <div className="panel p-8">
+        <p className="font-semibold">{t('common.notAvailable')}</p>
+        <p className="mt-1 text-ink-2">{t('common.notAvailableHint')}</p>
+        <Link to="/" className="btn mt-5">
+          {t('common.toDashboard')}
+        </Link>
+      </div>
     </>
   )
 }

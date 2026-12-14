@@ -120,6 +120,8 @@ const en = {
     none: '—',
     notFound: 'Page not found',
     toDashboard: 'Go to dashboard',
+    notAvailable: 'Not available yet',
+    notAvailableHint: 'This page is still being built. Everything else in the menu works.',
   },
   validation: {
     required: 'Required',

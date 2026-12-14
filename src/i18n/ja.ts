@@ -123,6 +123,8 @@ const ja: Messages = {
     none: '—',
     notFound: 'ページが見つかりません',
     toDashboard: 'ダッシュボードへ',
+    notAvailable: 'まだ利用できません',
+    notAvailableHint: 'このページは準備中です。メニューのほかの項目は利用できます。',
   },
   validation: {
     required: '必須項目です',
