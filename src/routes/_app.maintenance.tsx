@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { MAINTENANCE_TYPES, SCHEDULE_STATES } from '@/api/enums'
@@ -15,6 +15,7 @@ import { Empty } from '@/components/QueryState'
 import { Tabs } from '@/components/Tabs'
 import { formatAmount, formatDate } from '@/format'
 import { day, exportBody, parseList, pick, str, toQuery, today, type ListSearch } from '@/lib/list'
+import { withCount } from '@/lib/facets'
 import { useListDelete } from '@/lib/useListDelete'
 import { useAssetOptions, useUserOptions } from '@/lib/options'
 
@@ -61,6 +62,12 @@ function MaintenancePage() {
   const s = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
   const tab = s.tab ?? 'schedules'
+  const totals = useQueries({
+    queries: [
+      { queryKey: ['schedules', 'count', {}], queryFn: () => api.schedules.count(), select: (r: { data: number }) => r.data },
+      { queryKey: ['records', 'count', {}], queryFn: () => api.records.count(), select: (r: { data: number }) => r.data },
+    ],
+  })
 
   return (
     <>
@@ -69,7 +76,7 @@ function MaintenancePage() {
         id="maintenance-tabs"
         label={t('nav.maintenance')}
         value={tab}
-        options={TABS.map((v) => ({ value: v, label: t(`maintenance.${v}`) }))}
+        options={TABS.map((v, i) => ({ value: v, label: withCount(t(`maintenance.${v}`), totals[i].data) }))}
         onChange={(next) => navigate({ search: { tab: next === 'schedules' ? undefined : next } })}
       />
       <div role="tabpanel" id="maintenance-tabs-panel" aria-labelledby={`maintenance-tabs-${tab}`}>

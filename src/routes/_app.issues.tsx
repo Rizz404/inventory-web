@@ -14,6 +14,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { Empty } from '@/components/QueryState'
 import { formatDate } from '@/format'
 import { day, exportBody, inclusiveEnd, parseList, pick, rfc3339, str, toQuery, type ListSearch } from '@/lib/list'
+import { useFacetCounts, withCount } from '@/lib/facets'
 import { useListDelete } from '@/lib/useListDelete'
 import { useUserOptions } from '@/lib/options'
 
@@ -75,6 +76,9 @@ function IssuesPage() {
     dateFrom: s.dateFrom,
     dateTo: inclusiveEnd(s.dateTo),
   }
+  const { limit: _l, offset: _o, sortBy: _s, sortOrder: _so, ...countBase } = query
+  const statusCount = useFacetCounts('issues', 'status', ISSUE_STATUSES, countBase, (c) => api.issues.count(c))
+  const priorityCount = useFacetCounts('issues', 'priority', PRIORITIES, countBase, (c) => api.issues.count(c))
   const q = useQuery({
     queryKey: ['issues', 'list', query],
     queryFn: () => api.issues.list(query),
@@ -166,14 +170,14 @@ function IssuesPage() {
           label={t('issues.status')}
           anyLabel={t('issues.anyStatus')}
           value={s.status}
-          options={ISSUE_STATUSES.map((v) => ({ value: v, label: t(`issueStatus.${v}`) }))}
+          options={ISSUE_STATUSES.map((v) => ({ value: v, label: withCount(t(`issueStatus.${v}`), statusCount(v)) }))}
           onChange={(status) => set({ status })}
         />
         <FilterSelect
           label={t('issues.priority')}
           anyLabel={t('issues.anyPriority')}
           value={s.priority}
-          options={PRIORITIES.map((v) => ({ value: v, label: t(`priority.${v}`) }))}
+          options={PRIORITIES.map((v) => ({ value: v, label: withCount(t(`priority.${v}`), priorityCount(v)) }))}
           onChange={(priority) => set({ priority })}
         />
         {!mine && (

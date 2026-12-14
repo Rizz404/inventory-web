@@ -17,6 +17,7 @@ import { saveExport } from '@/lib/download'
 import { useErrorMessage } from '@/lib/errors'
 import { exportBody, parseList, pick, str, type ListSearch } from '@/lib/list'
 import { useCategoryOptions, useLocationOptions, useUserOptions } from '@/lib/options'
+import { useFacetCounts, withCount } from '@/lib/facets'
 import { useSelection } from '@/lib/selection'
 
 interface AssetSearch extends ListSearch {
@@ -70,6 +71,9 @@ function AssetsPage() {
     model: s.model,
   }
   const filtered = !!(s.search || s.status || s.condition || s.categoryId || s.locationId || s.assignedTo || s.brand || s.model || s.mine)
+  const base = { search: s.search, ...filters }
+  const statusCount = useFacetCounts('assets', 'status', STATUSES, base, (q) => api.assets.count(q))
+  const conditionCount = useFacetCounts('assets', 'condition', CONDITIONS, base, (q) => api.assets.count(q))
   const canDelete = can('assets.delete')
   const ids = [...selection.ids]
 
@@ -108,14 +112,14 @@ function AssetsPage() {
           label={t('assets.status')}
           anyLabel={t('assets.anyStatus')}
           value={s.status}
-          options={STATUSES.map((v) => ({ value: v, label: t(`assetStatus.${v}`) }))}
+          options={STATUSES.map((v) => ({ value: v, label: withCount(t(`assetStatus.${v}`), statusCount(v)) }))}
           onChange={(status) => set({ status })}
         />
         <FilterSelect
           label={t('assets.condition')}
           anyLabel={t('assets.anyCondition')}
           value={s.condition}
-          options={CONDITIONS.map((v) => ({ value: v, label: t(`condition.${v}`) }))}
+          options={CONDITIONS.map((v) => ({ value: v, label: withCount(t(`condition.${v}`), conditionCount(v)) }))}
           onChange={(condition) => set({ condition })}
         />
         <FilterSelect label={t('assets.category')} anyLabel={t('assets.anyCategory')} value={s.categoryId} options={categories} onChange={(categoryId) => set({ categoryId })} />

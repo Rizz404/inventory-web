@@ -15,6 +15,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { Empty } from '@/components/QueryState'
 import { formatDate } from '@/format'
 import { bool, exportBody, parseList, pick, str, toQuery, type ListSearch } from '@/lib/list'
+import { useFacetCounts, withCount } from '@/lib/facets'
 import { useListDelete } from '@/lib/useListDelete'
 
 const PAGE_SIZE = 20
@@ -51,6 +52,7 @@ function UsersPage() {
   })
 
   const query = { ...toQuery(s, PAGE_SIZE), role: s.role, isActive: s.isActive, employeeId: s.employeeId }
+  const roleCount = useFacetCounts('users', 'role', ROLES, { search: s.search, isActive: s.isActive, employeeId: s.employeeId }, (q) => api.users.count(q))
   const q = useQuery({
     queryKey: ['users', 'list', query],
     queryFn: () => api.users.list(query),
@@ -115,7 +117,7 @@ function UsersPage() {
           label={t('users.role')}
           anyLabel={t('users.anyRole')}
           value={s.role}
-          options={ROLES.map((r) => ({ value: r, label: t(`role.${r}`) }))}
+          options={ROLES.map((r) => ({ value: r, label: withCount(t(`role.${r}`), roleCount(r)) }))}
           onChange={(role) => set({ role })}
         />
         <FilterSelect
