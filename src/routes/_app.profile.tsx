@@ -5,19 +5,21 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
-import { ApiError } from '@/api/client'
+import { ApiError, toFormData } from '@/api/client'
 import { api } from '@/api/resources'
 import { LANGS, type User } from '@/api/types'
 import { auth, useUser } from '@/auth'
 import { Avatar } from '@/components/AppShell'
 import { ActiveChip, RoleChip } from '@/components/Chip'
 import { Field } from '@/components/Field'
+import { ImageField } from '@/components/ImageField'
 import { PageHeader } from '@/components/PageHeader'
 import { PersonalStats } from '@/components/PersonalStats'
 import { LANG_NAMES } from '@/i18n/names'
 import { useErrorMessage } from '@/lib/errors'
 import { applyServerErrors } from '@/lib/formErrors'
 import { useInvalidate } from '@/lib/mutations'
+import { LIMITS } from '@/lib/upload'
 
 export const Route = createFileRoute('/_app/profile')({
   component: ProfilePage,
@@ -41,6 +43,7 @@ function ProfilePage() {
       </PageHeader>
       <div className="grid gap-8 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <div className="space-y-8">
+          <AvatarForm user={user} />
           <ProfileForm user={user} />
           <PasswordForm />
         </div>
@@ -58,6 +61,45 @@ const profileSchema = z.object({
 })
 type ProfileValues = z.infer<typeof profileSchema>
 const PROFILE_FIELDS = ['name', 'fullName', 'email', 'preferredLang'] as const
+
+/** Own avatar (multipart `avatar`, 5 MB). */
+function AvatarForm({ user }: { user: User }) {
+  const { t } = useTranslation()
+  const message = useErrorMessage()
+  const [file, setFile] = useState<File | null | undefined>(undefined)
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null)
+  return (
+    <section aria-label={t('userForm.avatar')} className="panel space-y-3 p-4">
+      <ImageField label={t('userForm.avatar')} current={user.avatarUrl} value={file} onChange={setFile} max={LIMITS.avatar} shape="round" removable={false} />
+      {file instanceof File && (
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true)
+            setStatus(null)
+            try {
+              const res = await api.profile.update(toFormData({}, { avatar: file }))
+              auth.setUser(res.data)
+              setFile(undefined)
+              setStatus({ ok: true, text: t('userForm.avatarSaved') })
+            } catch (e) {
+              setStatus({ ok: false, text: message(e) })
+            } finally {
+              setBusy(false)
+            }
+          }}
+        >
+          {busy && <LoaderCircle size={15} className="animate-spin" aria-hidden />}
+          {t('userForm.saveAvatar')}
+        </button>
+      )}
+      <FormStatus status={status} />
+    </section>
+  )
+}
 
 function ProfileForm({ user }: { user: User }) {
   const { t } = useTranslation()

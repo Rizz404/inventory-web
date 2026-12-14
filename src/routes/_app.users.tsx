@@ -1,5 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { KeyRound } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ROLES } from '@/api/enums'
 import { api } from '@/api/resources'
@@ -12,6 +14,9 @@ import { DataTable, type Column } from '@/components/DataTable'
 import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { ExportMenu } from '@/components/ExportMenu'
 import { PageHeader } from '@/components/PageHeader'
+import { EditRowButton, NewButton } from '@/components/RowButtons'
+import { ResetPasswordDialog } from '@/features/users/ResetPasswordDialog'
+import { UserForm } from '@/features/users/UserForm'
 import { Empty } from '@/components/QueryState'
 import { formatDate } from '@/format'
 import { bool, exportBody, parseList, pick, str, toQuery, type ListSearch } from '@/lib/list'
@@ -44,6 +49,9 @@ function UsersPage() {
   const set = (patch: Partial<UserSearch>) => navigate({ search: (prev) => ({ ...prev, page: undefined, ...patch }) })
 
   const can = useCan()
+  const canWrite = can('users.write')
+  const [editing, setEditing] = useState<User | 'new' | null>(null)
+  const [resetting, setResetting] = useState<User | null>(null)
   const del = useListDelete({
     resource: 'users',
     enabled: can('users.delete'),
@@ -97,15 +105,20 @@ function UsersPage() {
       <PageHeader
         title={t('nav.users')}
         actions={
-          can('users.export') && (
+          <>
+          {canWrite && <NewButton onClick={() => setEditing('new')}>{t('userForm.new')}</NewButton>}
+          {can('users.export') && (
             <ExportMenu
               prefix="users"
               // User export filters use snake_case keys (domain/user.go UserFilterOptions).
               run={(format) => api.users.exportList(exportBody(format, s, { role: s.role, is_active: s.isActive, employee_id: s.employeeId }))}
             />
-          )
+          )}
+          </>
         }
       />
+      {editing && <UserForm user={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
+      {resetting && <ResetPasswordDialog user={resetting} onClose={() => setResetting(null)} />}
       <ListToolbar
         search={s.search}
         onSearch={(search) => set({ search })}
@@ -152,7 +165,17 @@ function UsersPage() {
         onSort={(sort) => set(sort)}
         onPage={(page) => navigate({ search: (prev) => ({ ...prev, page: page > 1 ? page : undefined }) })}
         selection={del.selection}
-        actions={(u) => del.row(u.id, u.fullName)}
+        actions={(u) => (
+          <>
+            {canWrite && <EditRowButton label={t('userForm.edit', { name: u.fullName })} onClick={() => setEditing(u)} />}
+            {canWrite && (
+              <button type="button" className="btn btn-ghost h-8 w-8 px-0" aria-label={`${t('userForm.resetAction')}: ${u.fullName}`} title={t('userForm.resetAction')} onClick={() => setResetting(u)}>
+                <KeyRound size={15} />
+              </button>
+            )}
+            {del.row(u.id, u.fullName)}
+          </>
+        )}
         empty={<Empty title={t('users.empty')} />}
         card={(u) => (
           <span className="flex items-center gap-3">

@@ -14,6 +14,7 @@ export function ImageField({
   onChange,
   max,
   shape = 'square',
+  removable = true,
 }: {
   label: string
   current?: string | null
@@ -21,6 +22,8 @@ export function ImageField({
   onChange: (v: File | null | undefined) => void
   max: number
   shape?: 'square' | 'round'
+  /** Offer removing the stored image (only when the API supports clearing it). */
+  removable?: boolean
 }) {
   const { t } = useTranslation()
   const id = useId()
@@ -61,7 +64,7 @@ export function ImageField({
               }}
             />
           </label>
-          {shown && (
+          {shown && (removable || value instanceof File) && (
             <button type="button" className="btn btn-ghost h-8 text-danger" onClick={() => {
                 setProblem(null)
                 onChange(current ? null : undefined)
