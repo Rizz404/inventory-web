@@ -1,14 +1,18 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate, type LinkProps } from '@tanstack/react-router'
-import { CheckCheck, Circle, LoaderCircle } from 'lucide-react'
+import { CheckCheck, Circle, LoaderCircle, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NOTIFICATION_PRIORITIES, NOTIFICATION_TYPES } from '@/api/enums'
 import { api } from '@/api/resources'
 import type { Notification, NotificationPriority, NotificationType } from '@/api/types'
-import { requireRole, useUser } from '@/auth'
+import { requireRole, useCan, useUser } from '@/auth'
 import { NotificationPriorityChip } from '@/components/Chip'
 import { CursorList } from '@/components/CursorList'
+import { DeleteRowButton } from '@/components/DeleteActions'
+import { EntityPicker } from '@/components/EntityPicker'
+import { NewButton } from '@/components/RowButtons'
+import { NotificationForm } from '@/features/notifications/NotificationForm'
 import { BulkBar } from '@/components/DataTable'
 import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
@@ -27,6 +31,8 @@ interface NotificationSearch {
   type?: NotificationType
   priority?: NotificationPriority
   isRead?: boolean
+  /** Admin only: whose notifications to show (the API forces everyone else to themselves). */
+  userId?: string
 }
 
 export const Route = createFileRoute('/_app/notifications')({
@@ -36,6 +42,7 @@ export const Route = createFileRoute('/_app/notifications')({
     type: pick(NOTIFICATION_TYPES, s.type),
     priority: pick(NOTIFICATION_PRIORITIES, s.priority),
     isRead: bool(s.isRead),
+    userId: str(s.userId),
   }),
   component: NotificationsPage,
 })
@@ -51,8 +58,13 @@ function NotificationsPage() {
   const errorMessage = useErrorMessage()
   const [status, setStatus] = useState<string | null>(null)
   const [markingAll, setMarkingAll] = useState(false)
+  const can = useCan()
+  const manage = can('notifications.manage')
+  const [editing, setEditing] = useState<Notification | 'new' | null>(null)
+  // Mark read/unread only touches the caller's own rows, so it is offered only for your own list.
+  const other = manage && !!s.userId
 
-  const filters = { search: s.search, type: s.type, priority: s.priority, isRead: s.isRead }
+  const filters = { search: s.search, type: s.type, priority: s.priority, isRead: s.isRead, userId: manage ? s.userId : undefined }
   const q = useInfiniteQuery({
     queryKey: ['notifications', 'cursor', filters],
     queryFn: async ({ pageParam }) => {
@@ -85,14 +97,25 @@ function NotificationsPage() {
       <PageHeader
         title={t('nav.notifications')}
         actions={
-          <button type="button" className="btn" disabled={markingAll || !unread.data} onClick={markAll}>
-            {markingAll ? <LoaderCircle size={15} className="animate-spin" aria-hidden /> : <CheckCheck size={15} aria-hidden />}
-            {t('notifications.markAllRead')}
-          </button>
+          <>
+            {manage && <NewButton onClick={() => setEditing('new')}>{t('notificationForm.new')}</NewButton>}
+            {!other && (
+              <button type="button" className="btn" disabled={markingAll || !unread.data} onClick={markAll}>
+                {markingAll ? <LoaderCircle size={15} className="animate-spin" aria-hidden /> : <CheckCheck size={15} aria-hidden />}
+                {t('notifications.markAllRead')}
+              </button>
+            )}
+          </>
         }
       >
-        {unread.data !== undefined && t('notifications.unreadCount', { count: unread.data })}
+        {!other && unread.data !== undefined && t('notifications.unreadCount', { count: unread.data })}
       </PageHeader>
+      {editing && <NotificationForm notification={editing === 'new' ? undefined : editing} userId={editing === 'new' ? s.userId : undefined} onClose={() => setEditing(null)} />}
+      {manage && (
+        <div className="mb-4 max-w-sm">
+          <EntityPicker kind="user" label={t('notificationForm.viewing')} placeholder={t('notificationForm.me')} value={s.userId} onChange={(userId) => set({ userId })} />
+        </div>
+      )}
       <p role="status" className="sr-only" aria-live="polite">
         {status}
       </p>
@@ -131,6 +154,7 @@ function NotificationsPage() {
         />
       </ListToolbar>
 
+      {!other && (
       <BulkBar count={selected.length} onClear={selection.clear}>
         <button
           type="button"
@@ -149,6 +173,7 @@ function NotificationsPage() {
           {t('notifications.markUnread')}
         </button>
       </BulkBar>
+      )}
 
       <CursorList
         label={t('nav.notifications')}
@@ -158,8 +183,18 @@ function NotificationsPage() {
           <NotificationRow
             n={n}
             checked={selection.ids.has(n.id)}
-            onToggle={() => selection.toggle(n.id)}
-            onOpen={() => !n.isRead && mark.mutate({ ids: [n.id], read: true })}
+            onToggle={other ? undefined : () => selection.toggle(n.id)}
+            onOpen={() => !other && !n.isRead && mark.mutate({ ids: [n.id], read: true })}
+            admin={
+              manage && (
+                <>
+                  <button type="button" className="btn btn-ghost h-8 w-8 px-0" aria-label={`${t('notificationForm.edit')}: ${n.title}`} onClick={() => setEditing(n)}>
+                    <Pencil size={15} />
+                  </button>
+                  <DeleteRowButton label={n.title} resource="notifications" remove={() => api.notifications.remove(n.id)} />
+                </>
+              )
+            }
           />
         )}
       />
@@ -168,13 +203,25 @@ function NotificationsPage() {
   )
 }
 
-function NotificationRow({ n, checked, onToggle, onOpen }: { n: Notification; checked: boolean; onToggle: () => void; onOpen: () => void }) {
+function NotificationRow({
+  n,
+  checked,
+  onToggle,
+  onOpen,
+  admin,
+}: {
+  n: Notification
+  checked: boolean
+  onToggle?: () => void
+  onOpen: () => void
+  admin?: React.ReactNode
+}) {
   const { t } = useTranslation()
   const role = useUser()!.role
   const link = notificationLink(n, role)
   return (
     <div className={`flex gap-3 px-4 py-3 ${n.isRead ? '' : 'bg-sticker-tint/35'}`}>
-      <input type="checkbox" className="mt-1 size-4 shrink-0 accent-ink" aria-label={n.title} checked={checked} onChange={onToggle} />
+      {onToggle && <input type="checkbox" className="mt-1 size-4 shrink-0 accent-ink" aria-label={n.title} checked={checked} onChange={onToggle} />}
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {!n.isRead && (
@@ -190,11 +237,14 @@ function NotificationRow({ n, checked, onToggle, onOpen }: { n: Notification; ch
           {n.expiresAt && <span>{t('notifications.expires', { date: formatDate(n.expiresAt) ?? '' })}</span>}
         </p>
       </div>
-      {link && (
-        <Link {...(link as LinkProps)} className="btn h-8 shrink-0 self-center" onClick={onOpen}>
-          {t('notifications.open')}
-        </Link>
-      )}
+      <div className="flex shrink-0 items-center gap-1 self-center">
+        {link && (
+          <Link {...(link as LinkProps)} className="btn h-8" onClick={onOpen}>
+            {t('notifications.open')}
+          </Link>
+        )}
+        {admin}
+      </div>
     </div>
   )
 }
