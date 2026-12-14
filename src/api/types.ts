@@ -440,3 +440,143 @@ export interface NotificationPayload {
   expiresAt?: string
   translations: { langCode: string; title: string; message: string }[]
 }
+
+// --- Filters (query keys parsed by the backend handlers) ---
+
+export interface UserFilters {
+  role?: UserRole
+  isActive?: boolean
+  employeeId?: string
+}
+export interface CategoryFilters {
+  parentId?: string
+  hasParent?: boolean
+}
+export interface ScanLogFilters {
+  scanMethod?: ScanMethod
+  scanResult?: ScanResult
+  scannedBy?: string
+  assetId?: string
+  /** YYYY-MM-DD */
+  dateFrom?: string
+  dateTo?: string
+  hasCoordinates?: boolean
+}
+export interface MovementFilters {
+  assetId?: string
+  fromLocationId?: string
+  toLocationId?: string
+  fromUserId?: string
+  toUserId?: string
+  movedBy?: string
+  dateFrom?: string
+  dateTo?: string
+}
+export interface ScheduleFilters {
+  assetId?: string
+  maintenanceType?: MaintenanceType
+  state?: ScheduleState
+  createdBy?: string
+  fromDate?: string
+  toDate?: string
+}
+export interface RecordFilters {
+  assetId?: string
+  scheduleId?: string
+  performedByUser?: string
+  vendorName?: string
+  fromDate?: string
+  toDate?: string
+}
+export interface IssueFilters {
+  assetId?: string
+  reportedBy?: string
+  resolvedBy?: string
+  issueType?: string
+  priority?: IssuePriority
+  status?: IssueStatus
+  isResolved?: boolean
+  dateFrom?: string
+  dateTo?: string
+}
+export interface NotificationFilters {
+  /** Honoured for Admins only; everyone else is scoped to themselves. */
+  userId?: string
+  type?: NotificationType
+  priority?: NotificationPriority
+  isRead?: boolean
+}
+
+// --- Exports, uploads and generators ---
+
+export interface ExportBody<F = object> {
+  format: ExportFormat
+  searchQuery?: string
+  filters?: F
+  sort?: { field: string; order: 'asc' | 'desc' }
+  /** Assets only, PDF only. */
+  includeDataMatrixImage?: boolean
+}
+
+export interface GeneratedTag {
+  categoryCode: string
+  lastAssetTag: string
+  suggestedTag: string
+  nextIncrement: number
+}
+export interface GeneratedTags {
+  categoryCode: string
+  lastAssetTag: string
+  startTag: string
+  endTag: string
+  tags: string[]
+  quantity: number
+  startIncrement: number
+  endIncrement: number
+}
+export interface TemplateImage {
+  id: string
+  imageUrl: string
+  createdAt: string
+  updatedAt: string
+}
+export interface UploadedTemplateImages {
+  imageUrls: string[]
+  count: number
+}
+export interface UploadedDataMatrix {
+  /** Index-aligned with assetTags; "" for a failed upload. */
+  urls: string[]
+  count: number
+  assetTags: string[]
+}
+export interface UploadedAssetImages {
+  results: { assetId: string; imageUrl?: string; success: boolean; error?: string }[]
+  count: number
+}
+export interface DeletedAssetImages {
+  deletedCount: number
+  failedIds?: string[]
+  assetImageIds: string[]
+  orphanedCleaned: number
+}
+export interface DeletedDataMatrix {
+  deletedCount: number
+  failedTags?: string[]
+  assetTags: string[]
+}
+export interface Exists {
+  exists: boolean
+}
+export interface UpdateAssetMovementPayload {
+  toLocationId?: string
+  toUserId?: string
+  translations?: { langCode: string; notes?: string }[]
+}
+export type UpdateMaintenanceSchedulePayload = Partial<Omit<MaintenanceSchedulePayload, 'assetId'>>
+export interface UpdateNotificationPayload {
+  isRead?: boolean
+  priority?: NotificationPriority
+  expiresAt?: string
+  translations?: { langCode: string; title: string; message: string }[]
+}

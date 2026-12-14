@@ -145,11 +145,11 @@ function History({ assetId }: { assetId: string }) {
           <div className="py-4">
             <ErrorPanel error={q.error} onRetry={() => q.refetch()} />
           </div>
-        ) : q.data.data.length === 0 ? (
+        ) : !q.data.data?.length ? (
           <p className="py-6 text-ink-2">{t('assets.noHistory')}</p>
         ) : (
           <ul className="divide-y divide-rule">
-            {q.data.data.map((m) => (
+            {(q.data.data ?? []).map((m) => (
               <Waybill
                 key={m.id}
                 from={{ location: m.fromLocation?.locationName, person: m.fromUser?.fullName }}
@@ -184,7 +184,7 @@ function Issues({ assetId }: { assetId: string }) {
           <div className="py-4">
             <ErrorPanel error={q.error} onRetry={() => q.refetch()} />
           </div>
-        ) : q.data.data.length === 0 ? (
+        ) : !q.data.data?.length ? (
           <p className="py-6 text-ink-2">{t('assets.noIssues')}</p>
         ) : (
           <ul className="divide-y divide-rule">

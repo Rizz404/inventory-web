@@ -2,8 +2,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { LANGS, type LangCode } from '@/api/types'
 import { setLanguage } from '@/i18n'
+import { LANG_NAMES as NAMES } from '@/i18n/names'
 
-const NAMES: Record<LangCode, string> = { 'en-US': 'English', 'id-ID': 'Bahasa Indonesia', 'ja-JP': '日本語' }
 
 export function LanguageSelect({ className = '' }: { className?: string }) {
   const { t, i18n } = useTranslation()

@@ -1,8 +1,126 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { requireRole } from '@/auth'
-import { Pending } from '@/components/Pending'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import { api } from '@/api/resources'
+import { SORT } from '@/api/sort'
+import type { Location } from '@/api/types'
+import { requireRole, useCan } from '@/auth'
+import { DataTable, type Column } from '@/components/DataTable'
+import { ListToolbar } from '@/components/ListToolbar'
+import { PageHeader } from '@/components/PageHeader'
+import { Empty } from '@/components/QueryState'
+import { formatDate } from '@/format'
+import { parseList, toQuery, type ListSearch } from '@/lib/list'
+import { useListDelete } from '@/lib/useListDelete'
+
+const PAGE_SIZE = 20
 
 export const Route = createFileRoute('/_app/locations')({
-  beforeLoad: requireRole('Admin'),
-  component: () => <Pending title="locations" />,
+  beforeLoad: requireRole('locations.view'),
+  validateSearch: (s: Record<string, unknown>): ListSearch => parseList(s, SORT.locations),
+  component: LocationsPage,
 })
+
+function LocationsPage() {
+  const { t } = useTranslation()
+  const s = Route.useSearch()
+  const navigate = useNavigate({ from: Route.fullPath })
+  const set = (patch: Partial<ListSearch>) => navigate({ search: (prev) => ({ ...prev, page: undefined, ...patch }) })
+
+  const can = useCan()
+  const del = useListDelete({
+    resource: 'locations',
+    enabled: can('locations.delete'),
+    bulkDelete: (ids) => api.locations.bulkDelete(ids),
+    remove: (id) => api.locations.remove(id),
+  })
+
+  const query = toQuery(s, PAGE_SIZE)
+  const q = useQuery({
+    queryKey: ['locations', 'list', query],
+    queryFn: () => api.locations.list(query),
+    placeholderData: keepPreviousData,
+  })
+
+  const columns: Column<Location>[] = [
+    {
+      key: 'code',
+      header: t('locations.code'),
+      sort: 'locationCode',
+      cell: (l) => <span className="code font-bold">{l.locationCode}</span>,
+    },
+    { key: 'name', header: t('locations.name'), sort: 'locationName', cell: (l) => l.locationName },
+    {
+      key: 'building',
+      header: t('locations.building'),
+      sort: 'building',
+      className: 'hidden md:table-cell',
+      cell: (l) => l.building ?? <span className="text-ink-3">{t('common.none')}</span>,
+    },
+    {
+      key: 'floor',
+      header: t('locations.floor'),
+      sort: 'floor',
+      className: 'hidden md:table-cell',
+      cell: (l) => l.floor ?? <span className="text-ink-3">{t('common.none')}</span>,
+    },
+    {
+      key: 'coords',
+      header: t('locations.coordinates'),
+      className: 'hidden lg:table-cell tabular-nums',
+      cell: (l) => <Coordinates location={l} />,
+    },
+    {
+      key: 'created',
+      header: t('locations.created'),
+      sort: 'createdAt',
+      className: 'hidden xl:table-cell tabular-nums',
+      cell: (l) => formatDate(l.createdAt),
+    },
+  ]
+
+  return (
+    <>
+      <PageHeader title={t('nav.locations')} />
+      <ListToolbar
+        search={s.search}
+        onSearch={(search) => set({ search })}
+        placeholder={t('locations.search')}
+        filtered={!!s.search}
+        onClear={() => navigate({ search: {} })}
+      />
+      {del.banner}
+      {del.bar}
+      <DataTable
+        label={t('nav.locations')}
+        query={q}
+        columns={columns}
+        sort={s}
+        onSort={(sort) => set(sort)}
+        onPage={(page) => navigate({ search: (prev) => ({ ...prev, page: page > 1 ? page : undefined }) })}
+        selection={del.selection}
+        actions={(l) => del.row(l.id, l.locationCode)}
+        empty={<Empty title={t('locations.empty')} />}
+        card={(l) => (
+          <>
+            <p className="flex items-baseline justify-between gap-2">
+              <span className="code font-bold">{l.locationCode}</span>
+              <span className="text-xs text-ink-2">{[l.building, l.floor].filter(Boolean).join(' · ')}</span>
+            </p>
+            <p className="truncate">{l.locationName}</p>
+          </>
+        )}
+      />
+    </>
+  )
+}
+
+function Coordinates({ location: l }: { location: Location }) {
+  const { t } = useTranslation()
+  if (l.latitude == null || l.longitude == null) return <span className="text-ink-3">{t('locations.noCoordinates')}</span>
+  return (
+    <span className="code text-xs">
+      {l.latitude.toFixed(5)}, {l.longitude.toFixed(5)}
+    </span>
+  )
+}

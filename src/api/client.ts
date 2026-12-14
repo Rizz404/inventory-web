@@ -45,7 +45,7 @@ export function setApiLanguage(lang: string) {
   language = lang
 }
 
-type Query = Record<string, string | number | boolean | undefined | null>
+export type Query = Record<string, string | number | boolean | undefined | null>
 
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
@@ -67,14 +67,30 @@ function url(path: string, query?: Query) {
 
 function send(path: string, opts: RequestOptions) {
   const headers: Record<string, string> = { 'Accept-Language': language }
-  if (opts.body !== undefined) headers['Content-Type'] = 'application/json'
+  // FormData sets its own multipart boundary, so Content-Type must stay unset for it.
+  const multipart = opts.body instanceof FormData
+  if (opts.body !== undefined && !multipart) headers['Content-Type'] = 'application/json'
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
   return fetch(url(path, opts.query), {
     method: opts.method ?? 'GET',
     headers,
-    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+    body: opts.body === undefined ? undefined : multipart ? (opts.body as FormData) : JSON.stringify(opts.body),
     signal: opts.signal,
   })
+}
+
+/**
+ * Build a multipart body. Arrays and objects become JSON strings (the backend parses e.g.
+ * `translations` that way); files are appended as-is; undefined values are skipped.
+ */
+export function toFormData(fields: Record<string, unknown>, files: Record<string, Blob | File | null | undefined> = {}) {
+  const fd = new FormData()
+  for (const [k, v] of Object.entries(fields)) {
+    if (v === undefined || v === null) continue
+    fd.append(k, typeof v === 'object' ? JSON.stringify(v) : String(v))
+  }
+  for (const [k, f] of Object.entries(files)) if (f) fd.append(k, f)
+  return fd
 }
 
 /** Exchange the stored refresh token once; concurrent callers share the same attempt. */
