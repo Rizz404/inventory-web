@@ -28,7 +28,8 @@ export const requiredDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
  * Translation group schema: `required` must be filled in the current UI language (FND-5);
  * every field respects its `max`. Messages come from i18n at validation time.
  */
-export function translationsSchema<F extends string>(spec: Record<F, { max?: number }>, required: F) {
+export function translationsSchema<S extends Record<string, { max?: number }>>(spec: S, required: keyof S & string) {
+  type F = keyof S & string
   const fields = Object.keys(spec) as F[]
   const lang = z.object(Object.fromEntries(fields.map((f) => [f, z.string().max(spec[f].max ?? 10_000, { error: () => i18n.t('validation.max', { count: spec[f].max ?? 0 }) })])) as Record<F, z.ZodString>)
   return z

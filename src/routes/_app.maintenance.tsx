@@ -1,5 +1,6 @@
 import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MAINTENANCE_TYPES, SCHEDULE_STATES } from '@/api/enums'
 import { api } from '@/api/resources'
@@ -11,6 +12,9 @@ import { DataTable, type Column } from '@/components/DataTable'
 import { DateRange, FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { ExportMenu } from '@/components/ExportMenu'
 import { PageHeader } from '@/components/PageHeader'
+import { EditRowButton, NewButton } from '@/components/RowButtons'
+import { ScheduleForm } from '@/features/maintenance/ScheduleForm'
+import { ScheduleStateMenu } from '@/features/maintenance/ScheduleStateMenu'
 import { Empty } from '@/components/QueryState'
 import { Tabs } from '@/components/Tabs'
 import { formatAmount, formatDate } from '@/format'
@@ -102,6 +106,8 @@ function Schedules() {
   const assets = useAssetOptions()
   const users = useUserOptions()
   const can = useCan()
+  const canWrite = can('maintenance.write')
+  const [editing, setEditing] = useState<MaintenanceSchedule | 'new' | null>(null)
   const del = useListDelete({
     resource: 'schedules',
     enabled: can('maintenance.delete'),
@@ -179,6 +185,11 @@ function Schedules() {
         filtered={!!(s.search || s.view || s.assetId || s.maintenanceType || s.state || s.createdBy || s.fromDate || s.toDate)}
         onClear={() => navigate({ search: {} })}
       >
+        {canWrite && (
+          <span className="order-last">
+            <NewButton onClick={() => setEditing('new')}>{t('scheduleForm.open')}</NewButton>
+          </span>
+        )}
         {can('maintenance.export') && (
           <span className="order-last ml-auto">
             <ExportMenu
@@ -223,6 +234,7 @@ function Schedules() {
           </>
         )}
       </ListToolbar>
+      {editing && <ScheduleForm schedule={editing === 'new' ? undefined : editing} assetId={s.assetId} onClose={() => setEditing(null)} />}
       {del.banner}
       {del.bar}
       <DataTable
@@ -233,7 +245,13 @@ function Schedules() {
         onSort={(sort) => set({ ...sort, view: undefined })}
         onPage={page}
         selection={del.selection}
-        actions={(m) => del.row(m.id, m.title)}
+        actions={(m) => (
+          <>
+            {canWrite && <ScheduleStateMenu schedule={m} />}
+            {canWrite && <EditRowButton label={t('scheduleForm.edit')} onClick={() => setEditing(m)} />}
+            {del.row(m.id, m.title)}
+          </>
+        )}
         empty={<Empty title={t('maintenance.emptySchedules')} />}
         card={(m) => (
           <>
