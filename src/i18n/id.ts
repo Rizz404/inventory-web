@@ -523,6 +523,18 @@ const id: Messages = {
     me: 'Notifikasi saya',
     pickUser: 'Pengguna lain',
   },
+  assetForm: {
+    new: 'Aset baru',
+    edit: 'Ubah {{tag}}',
+    name: 'Nama aset',
+    suggest: 'Sarankan',
+    suggestHint: 'Tag kosong berikutnya untuk kategori yang dipilih',
+    pickCategoryFirst: 'Pilih kategori terlebih dahulu.',
+    categoryLocked: 'Mengganti kategori memerlukan tag dan label Data Matrix baru; fitur itu hadir bersama pencetakan label.',
+    moveHint: 'Mengubah lokasi atau pemegang di sini tidak membuat catatan perpindahan. Gunakan “Pindahkan” agar riwayat tersimpan.',
+    purchase: 'Pembelian dan garansi',
+    warrantyAfter: 'Tidak boleh berakhir sebelum tanggal pembelian.',
+  },
   movement: { from: 'Dari', to: 'Ke', notSet: 'Belum diatur', by: 'Dipindahkan oleh {{name}}' },
   pagination: {
     label: 'Navigasi halaman',

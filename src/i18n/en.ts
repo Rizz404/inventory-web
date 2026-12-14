@@ -521,6 +521,18 @@ const en = {
     me: 'My notifications',
     pickUser: 'Another user',
   },
+  assetForm: {
+    new: 'New asset',
+    edit: 'Edit {{tag}}',
+    name: 'Asset name',
+    suggest: 'Suggest',
+    suggestHint: 'Next free tag for the chosen category',
+    pickCategoryFirst: 'Choose a category first.',
+    categoryLocked: 'Changing the category needs a new tag and Data Matrix label; that arrives with label printing.',
+    moveHint: 'Changing location or holder here does not create a movement record. Use “Move” to keep history.',
+    purchase: 'Purchase and warranty',
+    warrantyAfter: 'Cannot end before the purchase date.',
+  },
   movement: { from: 'From', to: 'To', notSet: 'Not set', by: 'Moved by {{name}}' },
   pagination: {
     label: 'Pagination',

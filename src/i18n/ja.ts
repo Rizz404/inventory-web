@@ -524,6 +524,18 @@ const ja: Messages = {
     me: '自分の通知',
     pickUser: 'ほかのユーザー',
   },
+  assetForm: {
+    new: '新しい資産',
+    edit: '{{tag}} を編集',
+    name: '資産名',
+    suggest: '提案',
+    suggestHint: '選択したカテゴリの次の空きタグ',
+    pickCategoryFirst: '先にカテゴリを選んでください。',
+    categoryLocked: 'カテゴリを変更するには新しいタグとData Matrixラベルが必要です。ラベル印刷機能とあわせて対応します。',
+    moveHint: 'ここで場所や保有者を変えても移動記録は作成されません。履歴を残すには「移動」を使ってください。',
+    purchase: '購入と保証',
+    warrantyAfter: '購入日より前には終了できません。',
+  },
   movement: { from: '移動元', to: '移動先', notSet: '未設定', by: '{{name}} が移動' },
   pagination: {
     label: 'ページ送り',

@@ -385,6 +385,7 @@ These are gaps in `inventory-api` found at the baseline revision. The web works 
 | B14 | `PATCH /users/profile` and `PATCH /users/:id` accept `phoneNumber` but `ToModelUserUpdateMap` never writes it, so phone numbers can only be set on create. | Phone is read-only on edit forms. | Low |
 | B15 | Offset and cursor lists omit `data` entirely when empty (`omitempty`), and nil slices inside statistics serialise as `null`. | Treat a missing or null list as empty. | Low |
 | B16 | `dateTo` on scan logs, issues and movements compares `<= dateTo 00:00`, so the chosen end day is excluded. | Send the following day. | Low |
+| B17 | `generate-tag` and `generate-bulk-tags` derive the next number from the chosen category only, while asset tags are unique globally, so a suggestion can already be taken. | The single form steps forward with `check/tag` until a free tag is found; the duplicate wizard checks every generated tag before uploading. | Low |
 
 ## 9. Risks
 
