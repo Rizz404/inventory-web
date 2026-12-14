@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bool, chunk, compact, day, inclusiveEnd, parseList, toQuery } from './list'
+import { bool, chunk, compact, day, exportBody, inclusiveEnd, parseList, toQuery } from './list'
 
 describe('parseList', () => {
   it('keeps only whitelisted sort fields', () => {
@@ -33,6 +33,16 @@ describe('helpers', () => {
     expect(inclusiveEnd('2026-12-31')).toBe('2027-01-01')
     expect(inclusiveEnd('2024-02-28')).toBe('2024-02-29')
     expect(inclusiveEnd(undefined)).toBeUndefined()
+  })
+
+  it('builds export bodies from list state', () => {
+    expect(exportBody('pdf', { search: 'lap', sortBy: 'assetTag', sortOrder: 'desc' }, { status: 'Active', brand: undefined })).toEqual({
+      format: 'pdf',
+      searchQuery: 'lap',
+      filters: { status: 'Active' },
+      sort: { field: 'assetTag', order: 'desc' },
+    })
+    expect(exportBody('excel', {}, {})).toEqual({ format: 'excel', searchQuery: undefined, filters: undefined, sort: undefined })
   })
 
   it('compacts and chunks', () => {

@@ -3,13 +3,15 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/api/resources'
 import { SORT } from '@/api/sort'
-import { requireRole } from '@/auth'
+import { requireRole, useCan } from '@/auth'
 import { DateRange, FilterSelect, ListToolbar } from '@/components/ListToolbar'
+import { ExportMenu } from '@/components/ExportMenu'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { Empty, ErrorPanel, Skeleton } from '@/components/QueryState'
 import { Waybill } from '@/components/Waybill'
-import { day, inclusiveEnd, parseList, str, toQuery, type ListSearch } from '@/lib/list'
+import { day, exportBody, inclusiveEnd, parseList, rfc3339, str, toQuery, type ListSearch } from '@/lib/list'
+import { useListDelete } from '@/lib/useListDelete'
 import { useLocationOptions, useUserOptions } from '@/lib/options'
 
 const PAGE_SIZE = 20
@@ -48,6 +50,14 @@ function MovementsPage() {
   const set = (patch: Partial<MovementSearch>) => navigate({ search: (prev) => ({ ...prev, page: undefined, ...patch }) })
   const locations = useLocationOptions()
   const users = useUserOptions()
+  const can = useCan()
+  const del = useListDelete({
+    resource: 'movements',
+    enabled: can('movements.delete'),
+    bulkDelete: (ids) => api.movements.bulkDelete(ids),
+    remove: (id) => api.movements.remove(id),
+    rowBody: t('delete.movementBody'),
+  })
 
   const query = {
     ...toQuery({ ...s, sortBy: s.sortBy ?? 'movementDate', sortOrder: s.sortOrder ?? 'desc' }, PAGE_SIZE),
@@ -70,7 +80,30 @@ function MovementsPage() {
 
   return (
     <>
-      <PageHeader title={t('nav.movements')} />
+      <PageHeader
+        title={t('nav.movements')}
+        actions={
+          can('movements.export') && (
+            <ExportMenu
+              prefix="asset_movements"
+              run={(format) =>
+                api.movements.exportList(
+                  exportBody(format, s, {
+                    assetId: s.assetId,
+                    fromLocationId: s.fromLocationId,
+                    toLocationId: s.toLocationId,
+                    fromUserId: s.fromUserId,
+                    toUserId: s.toUserId,
+                    movedBy: s.movedBy,
+                    dateFrom: rfc3339(query.dateFrom),
+                    dateTo: rfc3339(query.dateTo),
+                  }),
+                )
+              }
+            />
+          )
+        }
+      />
       <ListToolbar
         search={s.search}
         onSearch={(search) => set({ search })}
@@ -84,6 +117,8 @@ function MovementsPage() {
         <FilterSelect label={t('movements.movedBy')} anyLabel={t('movements.movedBy')} value={s.movedBy} options={users} onChange={(movedBy) => set({ movedBy })} />
         <DateRange from={s.dateFrom} to={s.dateTo} onChange={({ from, to }) => set({ dateFrom: from, dateTo: to })} />
       </ListToolbar>
+      {del.banner}
+      {del.bar}
 
       {q.isPending ? (
         <Skeleton />
@@ -107,6 +142,18 @@ function MovementsPage() {
                     date={m.movementDate}
                     by={m.movedBy?.fullName}
                     notes={m.notes}
+                    select={
+                      del.selection && (
+                        <input
+                          type="checkbox"
+                          className="size-4 accent-ink"
+                          aria-label={t('table.selectRow')}
+                          checked={del.selection.ids.has(m.id)}
+                          onChange={() => del.selection?.toggle(m.id)}
+                        />
+                      )
+                    }
+                    actions={del.row(m.id, m.asset?.assetTag ?? '')}
                   />
                 ))}
               </ul>

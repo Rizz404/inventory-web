@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/api/resources'
 import type { Asset, AssetFilters } from '@/api/types'
@@ -21,6 +22,7 @@ export function AssetTable({
   onSort,
   selection,
   emptyHint,
+  actions,
 }: {
   search?: string
   filters: AssetFilters
@@ -30,6 +32,7 @@ export function AssetTable({
   onSort?: (s: SortState) => void
   selection?: Selection
   emptyHint?: string
+  actions?: (asset: Asset) => ReactNode
 }) {
   const { t } = useTranslation()
   const query = {
@@ -115,7 +118,22 @@ export function AssetTable({
       onSort={onSort}
       onPage={onPage}
       selection={selection}
+      actions={actions}
       empty={<Empty title={t('assets.empty')} hint={emptyHint} />}
+      card={(a) => (
+        <>
+          <p className="flex items-center justify-between gap-2">
+            <Link to="/assets/$id" params={{ id: a.id }} className="code font-bold hover:underline">
+              {a.assetTag}
+            </Link>
+            <StatusChip value={a.status} />
+          </p>
+          <p className="truncate">{a.assetName}</p>
+          <p className="truncate text-xs text-ink-2">
+            {[a.location?.locationName, a.assignedTo?.fullName].filter(Boolean).join(' · ') || a.category?.categoryName}
+          </p>
+        </>
+      )}
     />
   )
 }

@@ -37,6 +37,7 @@ export function DataTable<T extends { id: string }>({
   empty,
   card,
   label,
+  actions,
 }: {
   query: UseQueryResult<ApiOffset<T>>
   columns: Column<T>[]
@@ -47,6 +48,8 @@ export function DataTable<T extends { id: string }>({
   empty: ReactNode
   card?: (row: T) => ReactNode
   label: string
+  /** Per-row actions (edit, delete) in a trailing column and at the end of each phone card. */
+  actions?: (row: T) => ReactNode
 }) {
   const { t } = useTranslation()
 
@@ -70,6 +73,7 @@ export function DataTable<T extends { id: string }>({
                 <li key={r.id} className="flex gap-3 px-4 py-3">
                   {selection && <RowCheck row={r} selection={selection} />}
                   <div className="min-w-0 flex-1">{card(r)}</div>
+                  {actions && <div className="flex shrink-0 items-start gap-1">{actions(r)}</div>}
                 </li>
               ))}
             </ul>
@@ -96,6 +100,11 @@ export function DataTable<T extends { id: string }>({
                   {columns.map((c) => (
                     <SortHeader key={c.key} column={c} sort={sort} onSort={onSort} />
                   ))}
+                  {actions && (
+                    <th scope="col" className="w-px px-4 py-2.5">
+                      <span className="sr-only">{t('table.actions')}</span>
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-rule">
@@ -111,6 +120,11 @@ export function DataTable<T extends { id: string }>({
                         {c.cell(r)}
                       </td>
                     ))}
+                    {actions && (
+                      <td className="px-4 py-1.5">
+                        <div className="flex justify-end gap-1">{actions(r)}</div>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

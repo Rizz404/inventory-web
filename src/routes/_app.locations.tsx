@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { api } from '@/api/resources'
 import { SORT } from '@/api/sort'
 import type { Location } from '@/api/types'
-import { requireRole } from '@/auth'
+import { requireRole, useCan } from '@/auth'
 import { DataTable, type Column } from '@/components/DataTable'
 import { ListToolbar } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Empty } from '@/components/QueryState'
 import { formatDate } from '@/format'
 import { parseList, toQuery, type ListSearch } from '@/lib/list'
+import { useListDelete } from '@/lib/useListDelete'
 
 const PAGE_SIZE = 20
 
@@ -25,6 +26,14 @@ function LocationsPage() {
   const s = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
   const set = (patch: Partial<ListSearch>) => navigate({ search: (prev) => ({ ...prev, page: undefined, ...patch }) })
+
+  const can = useCan()
+  const del = useListDelete({
+    resource: 'locations',
+    enabled: can('locations.delete'),
+    bulkDelete: (ids) => api.locations.bulkDelete(ids),
+    remove: (id) => api.locations.remove(id),
+  })
 
   const query = toQuery(s, PAGE_SIZE)
   const q = useQuery({
@@ -80,6 +89,8 @@ function LocationsPage() {
         filtered={!!s.search}
         onClear={() => navigate({ search: {} })}
       />
+      {del.banner}
+      {del.bar}
       <DataTable
         label={t('nav.locations')}
         query={q}
@@ -87,6 +98,8 @@ function LocationsPage() {
         sort={s}
         onSort={(sort) => set(sort)}
         onPage={(page) => navigate({ search: (prev) => ({ ...prev, page: page > 1 ? page : undefined }) })}
+        selection={del.selection}
+        actions={(l) => del.row(l.id, l.locationCode)}
         empty={<Empty title={t('locations.empty')} />}
         card={(l) => (
           <>

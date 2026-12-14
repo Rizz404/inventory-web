@@ -1,4 +1,4 @@
-import type { ListParams } from '@/api/types'
+import type { ExportFormat, ListParams } from '@/api/types'
 
 export type SortOrder = 'asc' | 'desc'
 
@@ -66,6 +66,23 @@ export function today(offsetDays = 0) {
 /** Drop undefined, null and empty-string values (for export filters and query keys). */
 export function compact<T extends object>(o: T): Partial<T> {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '')) as Partial<T>
+}
+
+/** YYYY-MM-DD -> RFC3339 midnight UTC (export filters bound to Go time.Time). */
+export const rfc3339 = (d: string | undefined) => (d ? `${d}T00:00:00Z` : undefined)
+
+/**
+ * Export request body from the current list state. Export filters override URL filters on the
+ * backend, so everything the list shows goes in `filters`.
+ */
+export function exportBody(format: ExportFormat, s: ListSearch, filters: object) {
+  const f = compact(filters)
+  return {
+    format,
+    searchQuery: s.search,
+    filters: Object.keys(f).length ? f : undefined,
+    sort: s.sortBy ? { field: s.sortBy, order: s.sortOrder ?? 'asc' } : undefined,
+  }
 }
 
 /** Split `items` into chunks of at most `size`. */

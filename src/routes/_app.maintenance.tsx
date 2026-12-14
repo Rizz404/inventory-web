@@ -5,15 +5,17 @@ import { MAINTENANCE_TYPES, SCHEDULE_STATES } from '@/api/enums'
 import { api } from '@/api/resources'
 import { SORT } from '@/api/sort'
 import type { MaintenanceRecord, MaintenanceSchedule, MaintenanceType, ScheduleState } from '@/api/types'
-import { requireRole } from '@/auth'
+import { requireRole, useCan } from '@/auth'
 import { ResultChip, ScheduleStateChip } from '@/components/Chip'
 import { DataTable, type Column } from '@/components/DataTable'
 import { DateRange, FilterSelect, ListToolbar } from '@/components/ListToolbar'
+import { ExportMenu } from '@/components/ExportMenu'
 import { PageHeader } from '@/components/PageHeader'
 import { Empty } from '@/components/QueryState'
 import { Tabs } from '@/components/Tabs'
 import { formatAmount, formatDate } from '@/format'
-import { day, parseList, pick, str, toQuery, today, type ListSearch } from '@/lib/list'
+import { day, exportBody, parseList, pick, str, toQuery, today, type ListSearch } from '@/lib/list'
+import { useListDelete } from '@/lib/useListDelete'
 import { useAssetOptions, useUserOptions } from '@/lib/options'
 
 const PAGE_SIZE = 20
@@ -92,6 +94,13 @@ function Schedules() {
   const { navigate, set, page } = useSetter()
   const assets = useAssetOptions()
   const users = useUserOptions()
+  const can = useCan()
+  const del = useListDelete({
+    resource: 'schedules',
+    enabled: can('maintenance.delete'),
+    bulkDelete: (ids) => api.schedules.bulkDelete(ids),
+    remove: (id) => api.schedules.remove(id),
+  })
 
   // Upcoming = active and due within 30 days; overdue = active and past due.
   const range =
@@ -163,6 +172,18 @@ function Schedules() {
         filtered={!!(s.search || s.view || s.assetId || s.maintenanceType || s.state || s.createdBy || s.fromDate || s.toDate)}
         onClear={() => navigate({ search: {} })}
       >
+        {can('maintenance.export') && (
+          <span className="order-last ml-auto">
+            <ExportMenu
+              prefix="maintenance_schedules"
+              run={(format) =>
+                api.schedules.exportList(
+                  exportBody(format, s, { assetId: s.assetId, maintenanceType: s.maintenanceType, createdBy: s.createdBy, ...range }),
+                )
+              }
+            />
+          </span>
+        )}
         <FilterSelect
           label={t('maintenance.view')}
           anyLabel={t('maintenance.all')}
@@ -195,6 +216,8 @@ function Schedules() {
           </>
         )}
       </ListToolbar>
+      {del.banner}
+      {del.bar}
       <DataTable
         label={t('maintenance.schedules')}
         query={q}
@@ -202,6 +225,8 @@ function Schedules() {
         sort={s}
         onSort={(sort) => set({ ...sort, view: undefined })}
         onPage={page}
+        selection={del.selection}
+        actions={(m) => del.row(m.id, m.title)}
         empty={<Empty title={t('maintenance.emptySchedules')} />}
         card={(m) => (
           <>
@@ -226,6 +251,13 @@ function Records() {
   const { navigate, set, page } = useSetter()
   const assets = useAssetOptions()
   const users = useUserOptions()
+  const can = useCan()
+  const del = useListDelete({
+    resource: 'records',
+    enabled: can('maintenance.delete'),
+    bulkDelete: (ids) => api.records.bulkDelete(ids),
+    remove: (id) => api.records.remove(id),
+  })
 
   const query = {
     ...toQuery(s, PAGE_SIZE),
@@ -280,6 +312,24 @@ function Records() {
         filtered={!!(s.search || s.assetId || s.performedByUser || s.vendorName || s.fromDate || s.toDate)}
         onClear={() => navigate({ search: { tab: 'records' } })}
       >
+        {can('maintenance.export') && (
+          <span className="order-last ml-auto">
+            <ExportMenu
+              prefix="maintenance_records"
+              run={(format) =>
+                api.records.exportList(
+                  exportBody(format, s, {
+                    assetId: s.assetId,
+                    performedByUser: s.performedByUser,
+                    vendorName: s.vendorName,
+                    fromDate: s.fromDate,
+                    toDate: s.toDate,
+                  }),
+                )
+              }
+            />
+          </span>
+        )}
         <FilterSelect label={t('maintenance.asset')} anyLabel={t('maintenance.anyAsset')} value={s.assetId} options={assets} onChange={(assetId) => set({ assetId })} />
         <FilterSelect label={t('maintenance.performer')} anyLabel={t('issues.anyone')} value={s.performedByUser} options={users} onChange={(performedByUser) => set({ performedByUser })} />
         <input
@@ -295,6 +345,8 @@ function Records() {
         />
         <DateRange from={s.fromDate} to={s.toDate} onChange={({ from, to }) => set({ fromDate: from, toDate: to })} />
       </ListToolbar>
+      {del.banner}
+      {del.bar}
       <DataTable
         label={t('maintenance.records')}
         query={q}
@@ -302,6 +354,8 @@ function Records() {
         sort={s}
         onSort={(sort) => set(sort)}
         onPage={page}
+        selection={del.selection}
+        actions={(r) => del.row(r.id, r.title)}
         empty={<Empty title={t('maintenance.emptyRecords')} />}
         card={(r) => (
           <>

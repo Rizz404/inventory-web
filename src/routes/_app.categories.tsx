@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '@/api/resources'
 import { SORT } from '@/api/sort'
 import type { Category } from '@/api/types'
-import { requireRole } from '@/auth'
+import { requireRole, useCan } from '@/auth'
 import { DataTable, type Column } from '@/components/DataTable'
 import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
@@ -12,6 +12,7 @@ import { Empty } from '@/components/QueryState'
 import { formatDate } from '@/format'
 import { bool, parseList, str, toQuery, type ListSearch } from '@/lib/list'
 import { useCategoryOptions } from '@/lib/options'
+import { useListDelete } from '@/lib/useListDelete'
 
 const PAGE_SIZE = 20
 
@@ -36,6 +37,13 @@ function CategoriesPage() {
   const navigate = useNavigate({ from: Route.fullPath })
   const set = (patch: Partial<CategorySearch>) => navigate({ search: (prev) => ({ ...prev, page: undefined, ...patch }) })
   const parents = useCategoryOptions({ hasParent: false })
+  const can = useCan()
+  const del = useListDelete({
+    resource: 'categories',
+    enabled: can('categories.delete'),
+    bulkDelete: (ids) => api.categories.bulkDelete(ids),
+    remove: (id) => api.categories.remove(id),
+  })
 
   const query = { ...toQuery(s, PAGE_SIZE), parentId: s.parentId, hasParent: s.hasParent }
   const q = useQuery({
@@ -116,6 +124,8 @@ function CategoriesPage() {
           onChange={(parentId) => set({ parentId, hasParent: undefined })}
         />
       </ListToolbar>
+      {del.banner}
+      {del.bar}
       <DataTable
         label={t('nav.categories')}
         query={q}
@@ -123,6 +133,8 @@ function CategoriesPage() {
         sort={s}
         onSort={(sort) => set(sort)}
         onPage={(page) => navigate({ search: (prev) => ({ ...prev, page: page > 1 ? page : undefined }) })}
+        selection={del.selection}
+        actions={(c) => del.row(c.id, c.categoryCode)}
         empty={<Empty title={t('categories.empty')} />}
         card={(c) => (
           <span className="flex items-center gap-3">

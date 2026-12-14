@@ -6,14 +6,16 @@ import { SCAN_METHODS, SCAN_RESULTS } from '@/api/enums'
 import { api } from '@/api/resources'
 import { SORT } from '@/api/sort'
 import type { ScanLog, ScanMethod, ScanResult } from '@/api/types'
-import { requireRole } from '@/auth'
+import { requireRole, useCan } from '@/auth'
 import { ScanResultChip } from '@/components/Chip'
 import { DataTable, type Column } from '@/components/DataTable'
 import { DateRange, FilterSelect, ListToolbar } from '@/components/ListToolbar'
+import { ExportMenu } from '@/components/ExportMenu'
 import { PageHeader } from '@/components/PageHeader'
 import { Empty } from '@/components/QueryState'
 import { formatDateTime } from '@/format'
-import { bool, day, inclusiveEnd, parseList, pick, str, toQuery, type ListSearch } from '@/lib/list'
+import { bool, day, exportBody, inclusiveEnd, parseList, pick, rfc3339, str, toQuery, type ListSearch } from '@/lib/list'
+import { useListDelete } from '@/lib/useListDelete'
 import { useUserOptions } from '@/lib/options'
 
 const PAGE_SIZE = 20
@@ -49,6 +51,13 @@ function ScanLogsPage() {
   const navigate = useNavigate({ from: Route.fullPath })
   const set = (patch: Partial<ScanLogSearch>) => navigate({ search: (prev) => ({ ...prev, page: undefined, ...patch }) })
   const users = useUserOptions()
+  const can = useCan()
+  const del = useListDelete({
+    resource: 'scanLogs',
+    enabled: can('scanLogs.delete'),
+    bulkDelete: (ids) => api.scanLogs.bulkDelete(ids),
+    remove: (id) => api.scanLogs.remove(id),
+  })
   // Scan logs carry only the scanner id; resolve names from the user options already loaded.
   const nameOf = (id: string) => users.find((u) => u.value === id)?.label ?? id.slice(-6)
 
@@ -104,7 +113,29 @@ function ScanLogsPage() {
 
   return (
     <>
-      <PageHeader title={t('nav.scanLogs')} />
+      <PageHeader
+        title={t('nav.scanLogs')}
+        actions={
+          can('scanLogs.export') && (
+            <ExportMenu
+              prefix="scan_logs"
+              run={(format) =>
+                api.scanLogs.exportList(
+                  exportBody(format, s, {
+                    scanMethod: s.scanMethod,
+                    scanResult: s.scanResult,
+                    scannedBy: s.scannedBy,
+                    assetId: s.assetId,
+                    dateFrom: rfc3339(query.dateFrom),
+                    dateTo: rfc3339(query.dateTo),
+                    hasCoordinates: s.hasCoordinates,
+                  }),
+                )
+              }
+            />
+          )
+        }
+      />
       <ListToolbar
         search={s.search}
         onSearch={(search) => set({ search })}
@@ -139,6 +170,8 @@ function ScanLogsPage() {
         />
         <DateRange from={s.dateFrom} to={s.dateTo} onChange={({ from, to }) => set({ dateFrom: from, dateTo: to })} />
       </ListToolbar>
+      {del.banner}
+      {del.bar}
       <DataTable
         label={t('nav.scanLogs')}
         query={q}
@@ -146,6 +179,8 @@ function ScanLogsPage() {
         sort={s}
         onSort={(sort) => set(sort)}
         onPage={(page) => navigate({ search: (prev) => ({ ...prev, page: page > 1 ? page : undefined }) })}
+        selection={del.selection}
+        actions={(l) => del.row(l.id, l.scannedValue)}
         empty={<Empty title={t('scanLogs.empty')} />}
         card={(l) => (
           <>

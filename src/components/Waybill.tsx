@@ -20,6 +20,7 @@ export function Waybill({
   by,
   notes,
   actions,
+  select,
 }: {
   assetId?: string
   tag?: string
@@ -31,11 +32,15 @@ export function Waybill({
   notes?: string | null
   /** Row actions (edit, delete) rendered after the date column. */
   actions?: ReactNode
+  /** Selection checkbox rendered before the strip. */
+  select?: ReactNode
 }) {
   const { t } = useTranslation()
   return (
     <li className={`grid gap-2 py-3 sm:items-center ${actions ? 'sm:grid-cols-[minmax(0,1fr)_auto_auto]' : 'sm:grid-cols-[minmax(0,1fr)_auto]'}`}>
-      <div className="min-w-0">
+      <div className="flex min-w-0 gap-3">
+        {select && <span className="pt-0.5">{select}</span>}
+        <div className="min-w-0 flex-1">
         {tag && (
           <p className="flex min-w-0 items-baseline gap-2">
             {assetId ? (
@@ -54,6 +59,7 @@ export function Waybill({
           <StopLabel label={t('movement.to')} stop={to} />
         </div>
         {notes && <p className="mt-1 line-clamp-2 text-sm text-ink-2">{notes}</p>}
+        </div>
       </div>
       <p className="text-sm text-ink-2 sm:text-right">
         <time dateTime={date}>{formatDate(date)}</time>

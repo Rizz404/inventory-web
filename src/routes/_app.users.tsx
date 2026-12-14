@@ -5,15 +5,17 @@ import { ROLES } from '@/api/enums'
 import { api } from '@/api/resources'
 import { SORT } from '@/api/sort'
 import type { User, UserRole } from '@/api/types'
-import { requireRole } from '@/auth'
+import { requireRole, useCan } from '@/auth'
 import { Avatar } from '@/components/AppShell'
 import { ActiveChip, RoleChip } from '@/components/Chip'
 import { DataTable, type Column } from '@/components/DataTable'
 import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
+import { ExportMenu } from '@/components/ExportMenu'
 import { PageHeader } from '@/components/PageHeader'
 import { Empty } from '@/components/QueryState'
 import { formatDate } from '@/format'
-import { bool, parseList, pick, str, toQuery, type ListSearch } from '@/lib/list'
+import { bool, exportBody, parseList, pick, str, toQuery, type ListSearch } from '@/lib/list'
+import { useListDelete } from '@/lib/useListDelete'
 
 const PAGE_SIZE = 20
 
@@ -39,6 +41,14 @@ function UsersPage() {
   const s = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
   const set = (patch: Partial<UserSearch>) => navigate({ search: (prev) => ({ ...prev, page: undefined, ...patch }) })
+
+  const can = useCan()
+  const del = useListDelete({
+    resource: 'users',
+    enabled: can('users.delete'),
+    bulkDelete: (ids) => api.users.bulkDelete(ids),
+    remove: (id) => api.users.remove(id),
+  })
 
   const query = { ...toQuery(s, PAGE_SIZE), role: s.role, isActive: s.isActive, employeeId: s.employeeId }
   const q = useQuery({
@@ -82,7 +92,18 @@ function UsersPage() {
 
   return (
     <>
-      <PageHeader title={t('nav.users')} />
+      <PageHeader
+        title={t('nav.users')}
+        actions={
+          can('users.export') && (
+            <ExportMenu
+              prefix="users"
+              // User export filters use snake_case keys (domain/user.go UserFilterOptions).
+              run={(format) => api.users.exportList(exportBody(format, s, { role: s.role, is_active: s.isActive, employee_id: s.employeeId }))}
+            />
+          )
+        }
+      />
       <ListToolbar
         search={s.search}
         onSearch={(search) => set({ search })}
@@ -119,6 +140,8 @@ function UsersPage() {
           }}
         />
       </ListToolbar>
+      {del.banner}
+      {del.bar}
       <DataTable
         label={t('nav.users')}
         query={q}
@@ -126,6 +149,8 @@ function UsersPage() {
         sort={s}
         onSort={(sort) => set(sort)}
         onPage={(page) => navigate({ search: (prev) => ({ ...prev, page: page > 1 ? page : undefined }) })}
+        selection={del.selection}
+        actions={(u) => del.row(u.id, u.fullName)}
         empty={<Empty title={t('users.empty')} />}
         card={(u) => (
           <span className="flex items-center gap-3">
