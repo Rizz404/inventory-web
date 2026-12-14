@@ -19,7 +19,16 @@ export interface TranslationFieldDef {
  * in the surrounding react-hook-form. Only the current UI language is required; the backend fills
  * the others automatically a few seconds after save.
  */
-export function TranslationFields({ fields, legend }: { fields: TranslationFieldDef[]; legend: string }) {
+export function TranslationFields({
+  fields,
+  legend,
+  autoTranslate = true,
+}: {
+  fields: TranslationFieldDef[]
+  legend: string
+  /** False for data the backend does not auto-translate (movement notes). */
+  autoTranslate?: boolean
+}) {
   const { t, i18n } = useTranslation()
   const current = (LANGS.find((l) => l === i18n.language) ?? 'en-US') as LangCode
   const [lang, setLang] = useState<LangCode>(current)
@@ -85,7 +94,7 @@ export function TranslationFields({ fields, legend }: { fields: TranslationField
           )
         })}
       </div>
-      <p className="mt-3 text-xs text-ink-2">{t('form.autoTranslate', { lang: LANG_NAMES[current] })}</p>
+      <p className="mt-3 text-xs text-ink-2">{autoTranslate ? t('form.autoTranslate', { lang: LANG_NAMES[current] }) : t('form.noAutoTranslate')}</p>
     </fieldset>
   )
 }
