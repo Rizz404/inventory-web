@@ -3,6 +3,6 @@ import { requireRole } from '@/auth'
 import { Pending } from '@/components/Pending'
 
 export const Route = createFileRoute('/_app/users')({
-  beforeLoad: requireRole('Admin'),
+  beforeLoad: requireRole('users.view'),
   component: () => <Pending title="users" />,
 })

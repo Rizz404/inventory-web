@@ -2,7 +2,10 @@ import { useSyncExternalStore } from 'react'
 import { redirect } from '@tanstack/react-router'
 import { refreshSession, session } from './api/client'
 import { api } from './api/resources'
-import type { User, UserRole } from './api/types'
+import type { User } from './api/types'
+import { can, type Permission } from './permissions'
+
+export { can }
 
 let user: User | null = null
 let restoring: Promise<User | null> | null = null
@@ -56,13 +59,15 @@ export function useUser() {
   )
 }
 
-export function can(role: UserRole | undefined, ...allowed: UserRole[]) {
-  return !!role && allowed.includes(role)
+/** True when the signed-in user's role holds `permission` (see permissions.ts). */
+export function useCan() {
+  const role = useUser()?.role
+  return (permission: Permission) => can(role, permission)
 }
 
-/** Route `beforeLoad` guard mirroring the backend's AuthorizeRole middleware. */
-export function requireRole(...allowed: UserRole[]) {
+/** Route `beforeLoad` guard driven by the shared permission table. */
+export function requireRole(permission: Permission) {
   return () => {
-    if (!can(user?.role, ...allowed)) throw redirect({ to: '/' })
+    if (!can(user?.role, permission)) throw redirect({ to: '/' })
   }
 }
