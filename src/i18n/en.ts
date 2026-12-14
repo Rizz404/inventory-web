@@ -581,6 +581,12 @@ const en = {
     noIssues: 'This person has not reported any issues.',
     noScans: 'This person has not scanned anything yet.',
   },
+  charts: {
+    noData: 'No data yet.',
+    category: 'Category',
+    count: 'Count',
+    amount: 'Amount',
+  },
   movement: { from: 'From', to: 'To', notSet: 'Not set', by: 'Moved by {{name}}' },
   pagination: {
     label: 'Pagination',

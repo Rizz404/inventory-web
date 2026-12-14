@@ -583,6 +583,12 @@ const id: Messages = {
     noIssues: 'Orang ini belum pernah melaporkan masalah.',
     noScans: 'Orang ini belum pernah memindai.',
   },
+  charts: {
+    noData: 'Belum ada data.',
+    category: 'Kategori',
+    count: 'Jumlah',
+    amount: 'Nominal',
+  },
   movement: { from: 'Dari', to: 'Ke', notSet: 'Belum diatur', by: 'Dipindahkan oleh {{name}}' },
   pagination: {
     label: 'Navigasi halaman',

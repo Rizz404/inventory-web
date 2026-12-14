@@ -584,6 +584,12 @@ const ja: Messages = {
     noIssues: 'この人はまだ不具合を報告していません。',
     noScans: 'この人はまだスキャンしていません。',
   },
+  charts: {
+    noData: 'データはまだありません。',
+    category: '区分',
+    count: '件数',
+    amount: '金額',
+  },
   movement: { from: '移動元', to: '移動先', notSet: '未設定', by: '{{name}} が移動' },
   pagination: {
     label: 'ページ送り',
