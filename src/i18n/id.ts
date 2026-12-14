@@ -387,6 +387,12 @@ const id: Messages = {
     noNotifications: 'Tidak ada notifikasi baru.',
   },
   scan: {
+    invalid: 'Itu bukan tag aset yang valid.',
+    invalidHint: 'Tag maksimal 50 karakter tanpa spasi, misalnya LAP-00001.',
+    notFoundHint: 'Periksa labelnya, atau aset mungkin sudah dihapus.',
+    found: '{{tag}} ditemukan',
+    open: 'Buka aset',
+    logged: 'Setiap pencarian disimpan ke log pindai.',
     tag: 'Tag aset',
     lookUp: 'Cari',
     manualHint: 'Ketik tag yang tercetak di bawah Data Matrix pada label.',

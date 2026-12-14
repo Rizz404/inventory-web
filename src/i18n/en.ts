@@ -385,6 +385,12 @@ const en = {
     noNotifications: 'You are all caught up.',
   },
   scan: {
+    invalid: 'That is not a valid asset tag.',
+    invalidHint: 'Tags are up to 50 characters without spaces, for example LAP-00001.',
+    notFoundHint: 'Check the label, or the asset may have been deleted.',
+    found: 'Found {{tag}}',
+    open: 'Open asset',
+    logged: 'Every lookup is saved to the scan log.',
     tag: 'Asset tag',
     lookUp: 'Look up',
     manualHint: 'Type the tag printed under the Data Matrix on the label.',

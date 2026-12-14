@@ -388,6 +388,12 @@ const ja: Messages = {
     noNotifications: '新しい通知はありません。',
   },
   scan: {
+    invalid: '有効な資産タグではありません。',
+    invalidHint: 'タグは空白なしの50文字以内です（例：LAP-00001）。',
+    notFoundHint: 'ラベルを確認してください。資産が削除された可能性もあります。',
+    found: '{{tag}} が見つかりました',
+    open: '資産を開く',
+    logged: '検索はすべてスキャンログに保存されます。',
     tag: '資産タグ',
     lookUp: '検索',
     manualHint: 'ラベルのData Matrixの下に印刷されたタグを入力してください。',
