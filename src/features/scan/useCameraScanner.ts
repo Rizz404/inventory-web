@@ -15,6 +15,8 @@ export function useCameraScanner(onDecode: (text: string) => void, cooldown = 25
   const busy = useRef(false)
   const last = useRef<{ text: string; at: number } | null>(null)
   const onDecodeRef = useRef(onDecode)
+  // Bumped by stop(): a start() still awaiting the camera must not attach afterwards.
+  const generation = useRef(0)
   const [state, setState] = useState<CameraState>('idle')
   const [torch, setTorch] = useState<{ supported: boolean; on: boolean }>({ supported: false, on: false })
 
@@ -23,6 +25,7 @@ export function useCameraScanner(onDecode: (text: string) => void, cooldown = 25
   }, [onDecode])
 
   const stop = useCallback(() => {
+    generation.current += 1
     if (raf.current) cancelAnimationFrame(raf.current)
     raf.current = null
     stream.current?.getTracks().forEach((t) => t.stop())
@@ -36,10 +39,15 @@ export function useCameraScanner(onDecode: (text: string) => void, cooldown = 25
     if (!navigator.mediaDevices?.getUserMedia) return setState('unavailable')
     setState('starting')
     preloadDecoder()
+    const gen = ++generation.current
     try {
       const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false })
+      if (gen !== generation.current || !video.current) {
+        s.getTracks().forEach((track) => track.stop())
+        return
+      }
       stream.current = s
-      const v = video.current!
+      const v = video.current
       v.srcObject = s
       await v.play()
       const track = s.getVideoTracks()[0]
@@ -60,7 +68,7 @@ export function useCameraScanner(onDecode: (text: string) => void, cooldown = 25
           ctx.drawImage(v, (v.videoWidth - size) / 2, (v.videoHeight - size) / 2, size, size, 0, 0, canvas.width, canvas.height)
           const text = await decodeFrame(ctx.getImageData(0, 0, canvas.width, canvas.height))
           const now = Date.now()
-          if (text && !(last.current?.text === text && now - last.current.at < cooldown)) {
+          if (gen === generation.current && text && !(last.current?.text === text && now - last.current.at < cooldown)) {
             last.current = { text, at: now }
             navigator.vibrate?.(60)
             onDecodeRef.current(text)

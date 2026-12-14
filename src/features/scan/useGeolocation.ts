@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 export type GeoState = 'off' | 'asking' | 'on' | 'denied' | 'unavailable'
 const KEY = 'inv.scanGps'
@@ -8,7 +8,9 @@ const KEY = 'inv.scanGps'
  * Scans are logged without coordinates when GPS is off or not yet fixed.
  */
 export function useGeolocation() {
-  const [state, setState] = useState<GeoState>(() => (localStorage.getItem(KEY) === 'on' ? 'asking' : 'off'))
+  const [state, setState] = useState<GeoState>(() =>
+    localStorage.getItem(KEY) !== 'on' ? 'off' : typeof navigator !== 'undefined' && navigator.geolocation ? 'asking' : 'unavailable',
+  )
   const coords = useRef<{ lat: number; lng: number } | null>(null)
   const watch = useRef<number | null>(null)
 
@@ -22,6 +24,7 @@ export function useGeolocation() {
 
   const startWatch = useCallback(() => {
     if (!navigator.geolocation) return false
+    if (watch.current != null) navigator.geolocation.clearWatch(watch.current)
     localStorage.setItem(KEY, 'on')
     watch.current = navigator.geolocation.watchPosition(
       (p) => {
@@ -29,6 +32,11 @@ export function useGeolocation() {
         setState('on')
       },
       (err) => {
+        // A timeout is temporary: keep watching. Denial ends the opt-in.
+        if (err.code === err.TIMEOUT) return
+        if (watch.current != null) navigator.geolocation.clearWatch(watch.current)
+        watch.current = null
+        coords.current = null
         localStorage.removeItem(KEY)
         setState(err.code === err.PERMISSION_DENIED ? 'denied' : 'unavailable')
       },
@@ -49,5 +57,6 @@ export function useGeolocation() {
     }
   }, [startWatch])
 
-  return { state, enable, disable, current: () => coords.current }
+  const current = useCallback(() => coords.current, [])
+  return useMemo(() => ({ state, enable, disable, current }), [state, enable, disable, current])
 }

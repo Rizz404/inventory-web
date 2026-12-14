@@ -395,6 +395,10 @@ const id: Messages = {
     noNotifications: 'Tidak ada notifikasi baru.',
   },
   scan: {
+    offlineQueued: 'Offline: {{tag}} disimpan dan akan dicari saat koneksi kembali.',
+    pendingLookup: 'Menunggu koneksi',
+    syncRejected_one: '{{count}} pindaian ditolak server dan dihapus: {{error}}',
+    syncRejected_other: '{{count}} pindaian ditolak server dan dihapus: {{error}}',
     intro: 'Arahkan kamera ke label Data Matrix, atau ketik tagnya. Setiap pindaian dicari dan disimpan ke log pindai.',
     camera: 'Kamera',
     cameraView: 'Pratinjau kamera',
@@ -704,6 +708,7 @@ const id: Messages = {
     generated: 'Data Matrix ini dibuat di browser Anda dan disimpan bersama aset.',
   },
   duplicate: {
+    noFreeTags: 'Tidak ada tag kosong untuk kategori ini. Coba jumlah yang lebih kecil.',
     title: 'Duplikat {{tag}}',
     open: 'Duplikat',
     intro: 'Membuat salinan dengan tag kosong berikutnya, label Data Matrix masing-masing, serta kategori, model, data pembelian, status, dan lokasi yang sama. Nomor seri dan pemegang tidak disalin.',

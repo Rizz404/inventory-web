@@ -21,9 +21,13 @@ export function AppShell({ user }: { user: User }) {
   const wasOpen = useRef(false)
   // Move focus into the drawer when it opens and back to the menu button when it closes.
   useEffect(() => {
-    if (drawer) closeBtn.current?.focus()
-    else if (wasOpen.current) menuBtn.current?.focus()
-    wasOpen.current = drawer
+    // Wait a frame: the drawer becomes visible in this commit and hidden elements cannot take focus.
+    const id = requestAnimationFrame(() => {
+      if (drawer) closeBtn.current?.focus()
+      else if (wasOpen.current) menuBtn.current?.focus()
+      wasOpen.current = drawer
+    })
+    return () => cancelAnimationFrame(id)
   }, [drawer])
 
   return (
@@ -38,7 +42,7 @@ export function AppShell({ user }: { user: User }) {
       {/* Kraft rail: desktop sidebar, mobile drawer */}
       <aside
         // Closed below lg it is also invisible, so its links leave the tab order.
-        className={`fixed inset-y-0 left-0 z-40 w-64 -translate-x-full bg-kraft-200 text-kraft-ink transition-[transform,visibility] duration-300 ease-[var(--ease-out-expo)] lg:visible lg:sticky lg:top-0 lg:h-dvh lg:w-auto lg:translate-x-0 ${drawer ? 'visible translate-x-0' : 'max-lg:invisible'}`}
+        className={`fixed inset-y-0 left-0 z-40 w-64 -translate-x-full bg-kraft-200 text-kraft-ink transition-transform duration-300 ease-[var(--ease-out-expo)] lg:visible lg:sticky lg:top-0 lg:h-dvh lg:w-auto lg:translate-x-0 ${drawer ? 'visible translate-x-0' : 'max-lg:invisible'}`}
         aria-label={t('shell.menu')}
         onKeyDown={(e) => {
           if (e.key === 'Escape' && drawer) setDrawer(false)

@@ -12,6 +12,8 @@ const GRID = '#dcdad3'
 interface Datum {
   label: string
   value: number
+  /** Semantic colour; set before zero rows are filtered so colours never shift. */
+  color?: string
 }
 
 /**
@@ -58,8 +60,8 @@ function ChartFigure({
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
-                <tr key={r.label} className="border-t border-rule">
+              {rows.map((r, i) => (
+                <tr key={`${r.label}-${i}`} className="border-t border-rule">
                   <th scope="row" className="py-1 text-left font-normal">
                     {r.label}
                   </th>
@@ -122,24 +124,25 @@ export function BreakdownBar({ title, data, valueLabel, max = 10 }: { title: str
 /** Share of a whole (status, condition, role…). Shows the legend as a list with counts. */
 export function Donut({ title, data, colors }: { title: string; data: Datum[]; colors?: string[] }) {
   const { t } = useTranslation()
-  const rows = data.filter((d) => d.value > 0)
-  const total = rows.reduce((s, d) => s + d.value, 0)
   const palette = colors ?? SERIES
+  // Assign colours by original position, then drop empty slices.
+  const rows = data.map((d, i) => ({ ...d, color: d.color ?? palette[i % palette.length] })).filter((d) => d.value > 0)
+  const total = rows.reduce((s, d) => s + d.value, 0)
   return (
     <ChartFigure title={title} rows={data} valueLabel={t('charts.count')} empty={total === 0}>
       <div className="flex flex-wrap items-center gap-4">
         <PieChart responsive style={{ width: 160, height: 160 }}>
           <Pie data={rows} dataKey="value" nameKey="label" innerRadius={48} outerRadius={76} paddingAngle={1} stroke="#ffffff" isAnimationActive={false}>
             {rows.map((r, i) => (
-              <Cell key={r.label} fill={palette[i % palette.length]} />
+              <Cell key={`${r.label}-${i}`} fill={r.color} />
             ))}
           </Pie>
           <Tooltip contentStyle={tooltipStyle.contentStyle} formatter={(v, n) => [formatNumber(Number(v)), String(n)]} />
         </PieChart>
         <ul className="min-w-40 flex-1 space-y-1 text-sm">
           {rows.map((r, i) => (
-            <li key={r.label} className="flex items-center gap-2">
-              <span className="size-2.5 shrink-0 rounded-sm" style={{ background: palette[i % palette.length] }} />
+            <li key={`${r.label}-${i}`} className="flex items-center gap-2">
+              <span className="size-2.5 shrink-0 rounded-sm" style={{ background: r.color }} />
               <span className="min-w-0 flex-1 truncate">{r.label}</span>
               <span className="tabular-nums">{formatNumber(r.value)}</span>
               <span className="w-10 text-right text-xs text-ink-2 tabular-nums">{Math.round((r.value / total) * 100)}%</span>

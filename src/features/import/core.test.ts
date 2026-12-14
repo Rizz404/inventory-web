@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { applyMapping, autoMap, duplicates, num, parseBool, parseDay, validateRows, type ImportColumn } from './core'
+import { applyMapping, autoMap, decimal, duplicates, isRealDay, num, parseBool, parseDay, validateRows, type ImportColumn } from './core'
 
 const columns: ImportColumn[] = [
   { key: 'code', header: 'Code', required: true, aliases: ['kode'] },
@@ -58,5 +58,19 @@ describe('num', () => {
     expect(num('Rp 250.000')).toBe(250000)
     expect(num('-6.2088')).toBe(-6.2088)
     expect(num('')).toBeUndefined()
+  })
+})
+
+describe('coordinates and calendar dates', () => {
+  it('keeps three-decimal coordinates intact', () => {
+    expect(decimal('-6.208')).toBe(-6.208)
+    expect(decimal('106,845')).toBe(106.845)
+    expect(decimal('')).toBeUndefined()
+  })
+  it('accepts only real calendar days', () => {
+    expect(isRealDay('2026-12-14')).toBe(true)
+    expect(isRealDay('2026-13-45')).toBe(false)
+    expect(isRealDay('2026-02-30')).toBe(false)
+    expect(isRealDay('14/12/2026')).toBe(false)
   })
 })

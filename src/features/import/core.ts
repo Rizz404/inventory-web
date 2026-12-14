@@ -94,6 +94,13 @@ export function parseDay(v: string): string | undefined {
   return s
 }
 
+/** True for a real calendar date in YYYY-MM-DD (rejects 2026-13-45, 2026-02-30). */
+export function isRealDay(v: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false
+  const d = new Date(`${v}T00:00:00Z`)
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v
+}
+
 /**
  * Spreadsheet amounts: `18500000`, `18,500,000.50` (en) or `18.500.000,50` (id/ja style).
  * With both marks present the last one is the decimal mark. With one kind repeated it is grouping.
@@ -111,4 +118,18 @@ export function num(v: string): number | undefined {
   return Number(s.replace(group, '').replace(',', '.'))
 }
 
+/** Coordinates and other plain decimals: a comma or point is always the decimal mark. */
+export const decimal = (v: string) => (v.trim() === '' ? undefined : Number(v.trim().replace(',', '.')))
+
 export const opt = (v: string) => (v.trim() === '' ? undefined : v.trim())
+
+/** Thrown by a row-by-row `send` after `done` rows were already created. */
+export class PartialImportError extends Error {
+  readonly done: number
+  readonly cause: unknown
+  constructor(done: number, cause: unknown) {
+    super(cause instanceof Error ? cause.message : String(cause))
+    this.done = done
+    this.cause = cause
+  }
+}

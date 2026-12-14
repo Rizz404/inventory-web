@@ -1,12 +1,13 @@
 import { z } from 'zod'
 import { ASSET_STATUSES, CONDITIONS, PRIORITIES, RESULTS, ROLES } from '@/api/enums'
+import { ApiError } from '@/api/client'
 import { api } from '@/api/resources'
 import { LANGS } from '@/api/types'
 import i18n from '@/i18n'
-import { num, opt, parseBool, parseDay, type ImportColumn, type Row } from './core'
+import { decimal, isRealDay, num, opt, parseBool, parseDay, PartialImportError, type ImportColumn, type Row } from './core'
 import type { ImportSpec } from './ImportWizard'
 
-const day = /^\d{4}-\d{2}-\d{2}$/
+const dayField = () => z.string().refine(isRealDay, { error: () => t('importSpecs.badDate') })
 const t = (k: string) => i18n.t(k as never) as string
 
 /**
@@ -35,13 +36,27 @@ function translations(row: Row, fields: Record<string, string>, main: string) {
   })
 }
 
-const translationList = (main: string) =>
-  z.array(z.object({ langCode: z.string(), [main]: z.string() }).passthrough()).min(1, { error: () => t('importer.needName') })
+/** Translation rows with the backend's length limits (title 200, names 100, free text 5000). */
+const translationList = (main: string, max: number, others: Record<string, number> = {}) =>
+  z
+    .array(
+      z.object({
+        langCode: z.string().max(5),
+        [main]: z.string().max(max),
+        ...Object.fromEntries(Object.entries(others).map(([k, m]) => [k, z.string().max(m).optional()])),
+      }),
+    )
+    .min(1, { error: () => t('importer.needName') })
 
-/** Code -> id lookups loaded once before validation (first 100 rows, the API maximum). */
-async function codes<T extends { id: string }>(load: () => Promise<{ data: T[] | null }>, key: (x: T) => string) {
-  const res = await load()
-  return Object.fromEntries((res.data ?? []).map((x) => [key(x).toUpperCase(), x.id]))
+/** Code -> id lookups loaded once before validation, paging through every row (100 per request). */
+async function codes<T extends { id: string }>(load: (offset: number) => Promise<{ data: T[] | null }>, key: (x: T) => string) {
+  const out: Record<string, string> = {}
+  for (let offset = 0; offset < 10_000; offset += 100) {
+    const rows = (await load(offset)).data ?? []
+    for (const x of rows) out[key(x).toUpperCase()] = x.id
+    if (rows.length < 100) break
+  }
+  return out
 }
 
 // ----- Locations -----------------------------------------------------------------------------
@@ -52,7 +67,7 @@ const locationSchema = z.object({
   floor: z.string().max(20).optional(),
   latitude: z.number().min(-90).max(90).optional(),
   longitude: z.number().min(-180).max(180).optional(),
-  translations: translationList('locationName'),
+  translations: translationList('locationName', 100),
 })
 
 export const locationImport = (): ImportSpec<z.infer<typeof locationSchema>> => ({
@@ -72,8 +87,8 @@ export const locationImport = (): ImportSpec<z.infer<typeof locationSchema>> => 
     locationCode: r.code,
     building: opt(r.building),
     floor: opt(r.floor),
-    latitude: num(r.latitude),
-    longitude: num(r.longitude),
+    latitude: decimal(r.latitude),
+    longitude: decimal(r.longitude),
     translations: translations(r, { locationName: 'name' }, 'locationName'),
   }),
   schema: locationSchema,
@@ -86,7 +101,7 @@ export const locationImport = (): ImportSpec<z.infer<typeof locationSchema>> => 
 const categorySchema = z.object({
   categoryCode: z.string().min(1).max(20),
   parentId: z.string().optional(),
-  translations: translationList('categoryName'),
+  translations: translationList('categoryName', 100, { description: 2000 }),
 })
 
 export const categoryImport = (): ImportSpec<z.infer<typeof categorySchema>> => ({
@@ -100,7 +115,7 @@ export const categoryImport = (): ImportSpec<z.infer<typeof categorySchema>> => 
   ],
   notes: [t('importSpecs.noteOneLanguage'), t('importSpecs.noteUniqueCode'), t('importSpecs.noteParent')],
   unique: 'code',
-  loadContext: () => codes(() => api.categories.list({ limit: 100 }), (c) => c.categoryCode),
+  loadContext: () => codes((offset) => api.categories.list({ limit: 100, offset }), (c) => c.categoryCode),
   build: (r, ctx) => ({
     categoryCode: r.code,
     parentId: r.parent ? (ctx[r.parent.toUpperCase()] ?? `?${r.parent}`) : undefined,
@@ -139,7 +154,7 @@ export const userImport = (): ImportSpec<z.infer<typeof userSchema>> => ({
     { key: 'phoneNumber', header: 'Phone', example: '+62811000111' },
   ],
   notes: [t('importSpecs.noteRoles'), t('importSpecs.noteLanguages'), t('importSpecs.notePassword')],
-  unique: 'email',
+  unique: ['email', 'name'],
   build: (r) => ({
     name: r.name,
     fullName: r.fullName,
@@ -165,10 +180,10 @@ const assetSchema = z
     brand: z.string().max(100).optional(),
     model: z.string().max(100).optional(),
     serialNumber: z.string().max(100).optional(),
-    purchaseDate: z.string().regex(day).optional(),
+    purchaseDate: dayField().optional(),
     purchasePrice: z.number().positive().optional(),
     vendorName: z.string().max(150).optional(),
-    warrantyEnd: z.string().regex(day).optional(),
+    warrantyEnd: dayField().optional(),
     status: z.enum(ASSET_STATUSES).optional(),
     condition: z.enum(CONDITIONS).optional(),
     locationId: z.string().optional(),
@@ -195,11 +210,11 @@ export const assetImport = (): ImportSpec<z.infer<typeof assetSchema>> => ({
     { key: 'condition', header: 'Condition', example: 'Good' },
   ],
   notes: [t('importSpecs.noteCodes'), t('importSpecs.noteDates'), t('importSpecs.noteAssetEnums'), t('importSpecs.noteNoLabel')],
-  unique: 'tag',
+  unique: ['tag', 'serial'],
   loadContext: async () => {
     const [cats, locs] = await Promise.all([
-      codes(() => api.categories.list({ limit: 100 }), (c) => c.categoryCode),
-      codes(() => api.locations.list({ limit: 100 }), (l) => l.locationCode),
+      codes((offset) => api.categories.list({ limit: 100, offset }), (c) => c.categoryCode),
+      codes((offset) => api.locations.list({ limit: 100, offset }), (l) => l.locationCode),
     ])
     return { ...Object.fromEntries(Object.entries(cats).map(([k, v]) => [`C:${k}`, v])), ...Object.fromEntries(Object.entries(locs).map(([k, v]) => [`L:${k}`, v])) }
   },
@@ -227,28 +242,32 @@ export const assetImport = (): ImportSpec<z.infer<typeof assetSchema>> => ({
 const recordSchema = z
   .object({
     assetId: z.string().min(1),
-    maintenanceDate: z.string().regex(day),
-    completionDate: z.string().regex(day).optional(),
+    maintenanceDate: dayField(),
+    completionDate: dayField().optional(),
     durationMinutes: z.number().int().positive().optional(),
     performedByVendor: z.string().max(150).optional(),
     result: z.enum(RESULTS),
     actualCost: z.number().positive().optional(),
-    translations: translationList('title'),
+    translations: translationList('title', 200, { notes: 5000 }),
   })
   .refine((v) => !v.assetId.startsWith('?'), { path: ['assetId'], error: () => t('importSpecs.unknownAsset') })
 
 /** Asset tag -> id via `GET /assets/tag/:tag`, cached per import run. */
 async function assetIds(rows: string[]) {
   const out: Record<string, string> = {}
-  await Promise.all(
-    [...new Set(rows.map((r) => r.toUpperCase()).filter(Boolean))].map(async (tag) => {
-      try {
-        out[`A:${tag}`] = (await api.assets.byTag(tag)).data.id
-      } catch {
-        // Unknown tags are reported per row by the schema.
-      }
-    }),
-  )
+  const tags = [...new Set(rows.map((r) => r.toUpperCase()).filter(Boolean))]
+  // Five lookups at a time; only "not found" counts as an unknown tag, other errors stop the import.
+  for (let i = 0; i < tags.length; i += 5) {
+    await Promise.all(
+      tags.slice(i, i + 5).map(async (tag) => {
+        try {
+          out[`A:${tag}`] = (await api.assets.byTag(tag)).data.id
+        } catch (e) {
+          if (!(e instanceof ApiError && e.status === 404)) throw e
+        }
+      }),
+    )
+  }
   return out
 }
 
@@ -289,7 +308,7 @@ const issueSchema = z
     assetId: z.string().min(1),
     issueType: z.string().min(1).max(50),
     priority: z.enum(PRIORITIES),
-    translations: translationList('title'),
+    translations: translationList('title', 200, { description: 5000 }),
   })
   .refine((v) => !v.assetId.startsWith('?'), { path: ['assetId'], error: () => t('importSpecs.unknownAsset') })
 
@@ -314,6 +333,12 @@ export const issueImport = (): ImportSpec<z.infer<typeof issueSchema>> => ({
   schema: issueSchema,
   // The backend rejects two reports for the same asset in one batch, so issues are sent one by one.
   send: async (items) => {
-    for (const item of items) await api.issues.create(item as unknown as Parameters<typeof api.issues.create>[0])
+    for (let i = 0; i < items.length; i++) {
+      try {
+        await api.issues.create(items[i] as unknown as Parameters<typeof api.issues.create>[0])
+      } catch (e) {
+        throw new PartialImportError(i, e)
+      }
+    }
   },
 })

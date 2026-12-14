@@ -103,7 +103,8 @@ export function AssetForm({
     try {
       return await send(toFormData(payload, { dataMatrixImage: file }))
     } catch (e) {
-      if (!asset && e instanceof ApiError && e.status === 400 && /cloudinary/i.test(e.message)) return send(payload)
+      // Without Cloudinary on the server any file upload is a 400 with no field errors; save without the image.
+      if (!asset && e instanceof ApiError && e.status === 400 && e.fields.length === 0 && !tagCheck.taken) return send(payload)
       throw e
     }
   }

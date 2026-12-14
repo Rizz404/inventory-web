@@ -45,3 +45,13 @@ describe('scan queue', () => {
     expect(tally([scan(1), scan(1), scan(2, 'Asset Not Found'), scan(3)])).toEqual({ unique: 3, found: 2, missing: 1 })
   })
 })
+
+describe('offline scans', () => {
+  it('count once resolved and are sent without the client flag', async () => {
+    const pending = { ...scan(9, 'Asset Not Found'), pending: true }
+    expect(tally([pending, scan(1)])).toEqual({ unique: 2, found: 1, missing: 0 })
+    const send = vi.fn(async () => {})
+    await flushQueue([{ ...pending, pending: false }], send)
+    expect((send.mock.calls[0] as unknown as [object[]])[0][0]).not.toHaveProperty('pending')
+  })
+})

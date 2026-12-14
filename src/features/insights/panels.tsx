@@ -156,7 +156,16 @@ export function ScanInsights({ map }: { map?: ReactNode }) {
           </StatRow>
           <Grid>
             <Donut title={t('scanLogs.method')} data={(d.byMethod ?? []).map((m) => ({ label: t(`scanMethod.${m.method}`), value: m.count }))} />
-            <Donut title={t('scanLogs.result')} data={(d.byResult ?? []).map((r) => ({ label: t(`scanResult.${r.result}`), value: r.count }))} colors={['#1f6f5c', '#b42318', '#ff5a1f']} />
+            <Donut
+              title={t('scanLogs.result')}
+              data={(
+                [
+                  ['Success', '#1f6f5c'],
+                  ['Invalid ID', '#b42318'],
+                  ['Asset Not Found', '#ff5a1f'],
+                ] as const
+              ).map(([result, color]) => ({ label: t(`scanResult.${result}`), value: d.byResult?.find((r) => r.result === result)?.count ?? 0, color }))}
+            />
             <TrendChart title={t('insights.scansOverTime')} data={d.scanTrends} />
             <BreakdownBar title={t('insights.topScanners')} data={(d.topScanners ?? []).map((s) => ({ label: nameOf(s.userId), value: s.count }))} />
           </Grid>

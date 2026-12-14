@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { Camera, CameraOff, Flashlight, LoaderCircle, MapPin, ScanLine, Trash2, UploadCloud } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ApiError } from '@/api/client'
 import { api } from '@/api/resources'
 import type { ScanMethod } from '@/api/types'
 import { requireRole } from '@/auth'
@@ -55,28 +56,67 @@ function ScanPage() {
   const [clearing, setClearing] = useState(false)
 
   useEffect(() => saveQueue(queue), [queue])
-  useEffect(() => sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)), [session])
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session))
+    } catch {
+      // Not critical: the session list is a convenience.
+    }
+  }, [session])
+  const inFlight = useRef(false)
+  const failures = useRef(0)
+  const [retryAt, setRetryAt] = useState(0)
 
   const sync = useCallback(async () => {
-    if (syncing) return
-    const pending = loadQueue()
-    if (!pending.length) return
+    // A ref, not state: the timer, the online event and the button can all fire before a re-render.
+    if (inFlight.current) return
+    const queued = loadQueue()
+    if (!queued.length) return
+    inFlight.current = true
     setSyncing(true)
     setSyncError(null)
-    const r = await flushQueue(pending, (batch) => api.scanLogs.bulkCreate(batch))
-    // Only drop what was sent; scans queued meanwhile stay.
-    setQueue((q) => q.filter((i) => !pending.slice(0, r.sent).some((p) => p.key === i.key)))
-    if (r.error) setSyncError(message(r.error))
-    if (r.sent) await invalidate('scanLogs')
-    setSyncing(false)
-  }, [syncing, message, invalidate])
+    try {
+      // Resolve scans made offline first; stop if the network is still down.
+      const resolved: QueuedScan[] = []
+      for (const item of queued) {
+        if (!item.pending) {
+          resolved.push(item)
+          continue
+        }
+        const l = await lookUpTag(item.scannedValue)
+        resolved.push({ ...item, ...toScanEntry(l, item.scanMethod, item.scanLocationLat != null ? { lat: item.scanLocationLat, lng: item.scanLocationLng! } : undefined), pending: false })
+      }
+      const r = await flushQueue(resolved, (batch) => api.scanLogs.bulkCreate(batch))
+      const sentKeys = new Set(resolved.slice(0, r.sent).map((p) => p.key))
+      // A batch the API rejects outright (validation, conflict) will never succeed: drop it and say so.
+      const rejected = r.error instanceof ApiError && r.error.status >= 400 && r.error.status < 500 && ![401, 408, 429].includes(r.error.status)
+      const dropKeys = rejected ? new Set(r.remaining.slice(0, 100).map((p) => p.key)) : new Set<string>()
+      const byKey = new Map(resolved.map((i) => [i.key, i]))
+      // Scans added during the flush stay; resolved ones replace their pending originals.
+      setQueue((q) => q.filter((i) => !sentKeys.has(i.key) && !dropKeys.has(i.key)).map((i) => byKey.get(i.key) ?? i))
+      setSession((s) => s.map((i) => byKey.get(i.key) ?? i))
+      if (r.error) {
+        failures.current += 1
+        setSyncError(rejected ? t('scan.syncRejected', { count: dropKeys.size, error: message(r.error) }) : message(r.error))
+      } else failures.current = 0
+      if (r.sent) await invalidate('scanLogs')
+    } catch (e) {
+      failures.current += 1
+      setSyncError(message(e))
+    } finally {
+      inFlight.current = false
+      setSyncing(false)
+      // Exponential backoff after failures: 3 s, 6 s, 12 s … up to 2 minutes.
+      setRetryAt(Date.now() + Math.min(120_000, 3000 * 2 ** failures.current))
+    }
+  }, [message, invalidate, t])
 
-  // Send queued scans every few seconds while there are any, and when the connection returns.
+  // Send queued scans while there are any, and as soon as the connection returns.
   useEffect(() => {
     if (!queue.length) return
-    const h = setTimeout(sync, 3000)
+    const h = setTimeout(sync, Math.max(3000, retryAt - Date.now()))
     return () => clearTimeout(h)
-  }, [queue, sync])
+  }, [queue.length, retryAt, sync])
   useEffect(() => {
     window.addEventListener('online', sync)
     return () => window.removeEventListener('online', sync)
@@ -86,19 +126,28 @@ function ScanPage() {
     async (raw: string, method: ScanMethod) => {
       setBusy(true)
       setError(null)
+      const coords = geo.current() ?? undefined
+      const base = { key: crypto.randomUUID(), at: new Date().toISOString() }
       try {
         const l = await lookUpTag(raw)
         setLookup(l)
-        const item: QueuedScan = { ...toScanEntry(l, method, geo.current() ?? undefined), key: crypto.randomUUID(), at: new Date().toISOString() }
+        const item: QueuedScan = { ...toScanEntry(l, method, coords), ...base }
         setQueue((q) => [...q, item])
         setSession((s) => [item, ...s].slice(0, 500))
       } catch (err) {
-        setError(message(err))
+        if (err instanceof ApiError) return setError(message(err))
+        // Offline: keep the scan and look it up when the connection returns (SCAN-4).
+        const tag = raw.trim().toUpperCase()
+        if (!tag) return
+        const item: QueuedScan = { ...toScanEntry({ result: 'Asset Not Found', tag }, method, coords), ...base, pending: true }
+        setQueue((q) => [...q, item])
+        setSession((s) => [item, ...s].slice(0, 500))
+        setError(t('scan.offlineQueued', { tag }))
       } finally {
         setBusy(false)
       }
     },
-    [geo, message],
+    [geo, message, t],
   )
 
   const camera = useCameraScanner(useCallback((text: string) => void handle(text, 'DATA_MATRIX'), [handle]))
@@ -249,7 +298,7 @@ function ScanPage() {
                         {s.scanLocationLat != null && ' · GPS'}
                       </span>
                     </span>
-                    <ScanResultChip value={s.scanResult} />
+                    {s.pending ? <span className="text-xs text-ink-2">{t('scan.pendingLookup')}</span> : <ScanResultChip value={s.scanResult} />}
                   </li>
                 ))}
               </ul>

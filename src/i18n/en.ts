@@ -393,6 +393,10 @@ const en = {
     noNotifications: 'You are all caught up.',
   },
   scan: {
+    offlineQueued: 'Offline: {{tag}} is saved and will be looked up when the connection returns.',
+    pendingLookup: 'Waiting for connection',
+    syncRejected_one: '{{count}} scan was rejected by the server and removed: {{error}}',
+    syncRejected_other: '{{count}} scans were rejected by the server and removed: {{error}}',
     intro: 'Point the camera at a Data Matrix label, or type the tag. Every scan is looked up and saved to the scan log.',
     camera: 'Camera',
     cameraView: 'Camera preview',
@@ -702,6 +706,7 @@ const en = {
     generated: 'This Data Matrix is generated in your browser and saved with the asset.',
   },
   duplicate: {
+    noFreeTags: 'No free tags were found for this category. Try a smaller number.',
     title: 'Duplicate {{tag}}',
     open: 'Duplicate',
     intro: 'Creates copies with the next free tags, a Data Matrix label for each, and the same category, model, purchase details, status and location. Serial number and holder are not copied.',

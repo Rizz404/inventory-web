@@ -36,6 +36,11 @@ export const i18nReady = i18n
   })
   .then(() => ensureLoaded(initial))
   .then(() => i18n.changeLanguage(initial))
+  // A language chunk that fails to load (offline, stale deploy) falls back to English instead of a blank page.
+  .catch(() => {
+    apply('en-US')
+    return i18n.changeLanguage('en-US')
+  })
 
 function apply(lang: string) {
   setApiLanguage(lang)
@@ -43,9 +48,14 @@ function apply(lang: string) {
 }
 apply(initial)
 
+let requested: LangCode = initial
+
 export async function setLanguage(lang: LangCode) {
-  localStorage.setItem(STORAGE_KEY, lang)
+  requested = lang
   await ensureLoaded(lang)
+  // A newer choice made while this bundle loaded wins.
+  if (requested !== lang) return
+  localStorage.setItem(STORAGE_KEY, lang)
   apply(lang)
   return i18n.changeLanguage(lang)
 }

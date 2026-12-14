@@ -396,6 +396,10 @@ const ja: Messages = {
     noNotifications: '新しい通知はありません。',
   },
   scan: {
+    offlineQueued: 'オフライン：{{tag}} を保存しました。接続が戻ったら検索します。',
+    pendingLookup: '接続待ち',
+    syncRejected_one: 'スキャン {{count}}件がサーバーに拒否されたため削除しました：{{error}}',
+    syncRejected_other: 'スキャン {{count}}件がサーバーに拒否されたため削除しました：{{error}}',
     intro: 'カメラをData Matrixラベルに向けるか、タグを入力してください。スキャンはすべて検索され、スキャンログに保存されます。',
     camera: 'カメラ',
     cameraView: 'カメラのプレビュー',
@@ -705,6 +709,7 @@ const ja: Messages = {
     generated: 'このData Matrixはブラウザで生成され、資産と一緒に保存されます。',
   },
   duplicate: {
+    noFreeTags: 'このカテゴリで使える空きタグが見つかりません。数を減らしてください。',
     title: '{{tag}} を複製',
     open: '複製',
     intro: '次の空きタグで複製を作成し、それぞれにData Matrixラベルを付けます。カテゴリ・型番・購入情報・ステータス・場所は同じです。シリアル番号と保有者はコピーされません。',

@@ -6,7 +6,7 @@ import { Dialog } from '@/components/Dialog'
 import { useErrorMessage } from '@/lib/errors'
 import { chunk } from '@/lib/list'
 import { useInvalidate } from '@/lib/mutations'
-import { applyMapping, autoMap, duplicates, validateRows, type ImportColumn, type Row, type RowResult } from './core'
+import { applyMapping, autoMap, duplicates, PartialImportError, validateRows, type ImportColumn, type Row, type RowResult } from './core'
 import { downloadTemplate, readSheet } from './sheet'
 
 export interface ImportSpec<T> {
@@ -18,14 +18,15 @@ export interface ImportSpec<T> {
   /** Turn a mapped row into a payload candidate (may resolve codes to ids via `context`). */
   build: (row: Row, context: Record<string, string>) => unknown
   schema: z.ZodType<T>
-  /** Column whose values must be unique inside the file (codes, tags, emails). */
-  unique?: string
+  /** Columns whose values must be unique inside the file (codes, tags, emails, serials). */
+  unique?: string | string[]
   /** Lookup table loaded before validation (e.g. category code -> id). */
   loadContext?: (rows: Row[]) => Promise<Record<string, string>>
   send: (items: T[]) => Promise<unknown>
 }
 
 type Stage = 'pick' | 'map' | 'review' | 'sending' | 'done'
+
 
 /**
  * Spreadsheet import (FND-13): template → pick file → map columns → validate every row → send valid
@@ -49,10 +50,9 @@ export function ImportWizard<T>({ spec, onClose }: { spec: ImportSpec<T>; onClos
     if (!file || stage === 'pick' || stage === 'map') return []
     const rows = applyMapping(file.rows, mapping)
     const res = validateRows(rows, spec.columns, (r) => spec.build(r, context), spec.schema)
-    if (spec.unique) {
-      const dup = duplicates(rows, spec.unique)
-      const header = spec.columns.find((c) => c.key === spec.unique)?.header ?? spec.unique
-      for (const [i, msg] of dup) res[i] = { ...res[i], value: undefined, errors: [...res[i].errors, `${header}: ${msg}`] }
+    for (const key of [spec.unique ?? []].flat()) {
+      const header = spec.columns.find((c) => c.key === key)?.header ?? key
+      for (const [i, msg] of duplicates(rows, key)) res[i] = { ...res[i], value: undefined, errors: [...res[i].errors, `${header}: ${msg}`] }
     }
     return res
   }, [file, mapping, context, stage, spec])
@@ -100,7 +100,11 @@ export function ImportWizard<T>({ spec, onClose }: { spec: ImportSpec<T>; onClos
         await spec.send(part.map((r) => r.value as T))
         sent += part.length
       } catch (e) {
-        failed.push({ lines: `${part[0].line}–${part[part.length - 1].line}`, reason: message(e) })
+        // Row-by-row senders report how far they got, so rows already created are not re-reported.
+        const done = e instanceof PartialImportError ? e.done : 0
+        sent += done
+        const rest = part.slice(done)
+        failed.push({ lines: `${rest[0].line}–${rest[rest.length - 1].line}`, reason: message(e instanceof PartialImportError ? e.cause : e) })
       }
       setProgress({ done: sent, total: valid.length })
     }

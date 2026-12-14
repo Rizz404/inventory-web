@@ -14,11 +14,15 @@ function run<T>(spec: { columns: { key: string; header: string }[]; build: (r: R
 
 describe('import specs', () => {
   it('locations: needs a name in at least one language', () => {
+    // A sheet has one header row, so every row carries the same columns.
+    const row = (Code: string, id: string, en: string, Latitude: string, Longitude: string) => ({ Code, 'Name (id-ID)': id, 'Name (en-US)': en, Latitude, Longitude })
     const res = run(locationImport() as never, [
-      { Code: 'WH-1', 'Name (id-ID)': 'Gudang 1', Latitude: '-6.2', Longitude: '106.8' },
-      { Code: 'WH-2', 'Name (id-ID)': '', Latitude: '', Longitude: '' },
-      { Code: 'WH-3', 'Name (en-US)': 'Far away', Latitude: '120', Longitude: '0' },
+      row('WH-1', 'Gudang 1', '', '-6.2', '106.8'),
+      row('WH-2', '', '', '', ''),
+      row('WH-3', '', 'Far away', '120', '0'),
+      row('WH-4', '', 'Precise', '-6.208', '106.845'),
     ] as never)
+    expect(res[3].value).toMatchObject({ latitude: -6.208, longitude: 106.845 })
     expect(res[0].errors).toEqual([])
     expect(res[0].value).toMatchObject({ locationCode: 'WH-1', latitude: -6.2, translations: [{ langCode: 'id-ID', locationName: 'Gudang 1' }] })
     expect(res[1].errors[0]).toContain('importer.needName')

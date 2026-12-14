@@ -10,7 +10,8 @@ export async function readSheet(file: File): Promise<{ headers: string[]; rows: 
   const ws = wb.Sheets[wb.SheetNames[0]]
   if (!ws) return { headers: [], rows: [] }
   // raw:false gives the displayed text, so codes like 00012 keep their leading zeros.
-  const matrix = XLSX.utils.sheet_to_json<string[]>(ws, { header: 1, raw: false, defval: '', blankrows: false })
+  // dateNF makes native date cells come out as unambiguous YYYY-MM-DD text.
+  const matrix = XLSX.utils.sheet_to_json<string[]>(ws, { header: 1, raw: false, defval: '', blankrows: false, dateNF: 'yyyy-mm-dd' })
   const [head = [], ...body] = matrix
   const headers = head.map((h, i) => String(h).trim() || `Column ${i + 1}`)
   const rows = body.map((cells) => Object.fromEntries(headers.map((h, i) => [h, String(cells[i] ?? '')])))

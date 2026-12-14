@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { QrCode } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { encodeDataMatrix } from '@/lib/datamatrix'
 
@@ -19,8 +19,15 @@ export function DataMatrixPreview({ tag, note }: { tag: string; note?: string })
     staleTime: Infinity,
     gcTime: 60_000,
   })
-  const url = useMemo(() => (q.data ? URL.createObjectURL(q.data) : null), [q.data])
-  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url])
+  const [url, setUrl] = useState<string | null>(null)
+  useEffect(() => {
+    if (!q.data) return
+    const u = URL.createObjectURL(q.data)
+    // Syncing a browser resource (an object URL) with the query result.
+    // oxlint-disable-next-line react/set-state-in-effect
+    setUrl(u)
+    return () => URL.revokeObjectURL(u)
+  }, [q.data])
 
   return (
     <div className="flex items-center gap-3 rounded-md border border-dashed border-rule-strong p-3">

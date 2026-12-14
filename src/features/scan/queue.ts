@@ -7,6 +7,8 @@ export interface QueuedScan extends ScanEntry {
   /** Client id so a retry never double-counts the same scan in the session list. */
   key: string
   at: string
+  /** Scanned while offline: the tag is looked up when the queue is sent. */
+  pending?: boolean
 }
 
 /**
@@ -23,7 +25,11 @@ export function loadQueue(storage: Pick<Storage, 'getItem'> = localStorage): Que
 }
 
 export function saveQueue(items: QueuedScan[], storage: Pick<Storage, 'setItem'> = localStorage) {
-  storage.setItem(KEY, JSON.stringify(items))
+  try {
+    storage.setItem(KEY, JSON.stringify(items))
+  } catch {
+    // Storage full or unavailable (private mode): the queue still lives in memory for this visit.
+  }
 }
 
 export async function flushQueue(items: QueuedScan[], send: (batch: ScanEntry[]) => Promise<unknown>) {
@@ -34,7 +40,7 @@ export async function flushQueue(items: QueuedScan[], send: (batch: ScanEntry[])
     const batch = remaining.slice(0, BATCH)
     try {
       // Strip client-only fields; the backend sets the timestamp itself.
-      await send(batch.map(({ key: _k, at: _a, ...entry }) => entry))
+      await send(batch.map(({ key: _k, at: _a, pending: _p, ...entry }) => entry))
     } catch (e) {
       // Stop at the first failure and keep this batch and everything after it for the next try.
       error = e
@@ -47,14 +53,15 @@ export async function flushQueue(items: QueuedScan[], send: (batch: ScanEntry[])
 }
 
 /** Session tally: unique tags seen, how many matched an asset, how many did not. */
-export function tally(items: Pick<QueuedScan, 'scannedValue' | 'scanResult'>[]) {
+export function tally(items: Pick<QueuedScan, 'scannedValue' | 'scanResult' | 'pending'>[]) {
   const latest = new Map<string, string>()
-  for (const i of items) latest.set(i.scannedValue, i.scanResult)
+  // Items are newest first; the first result seen per tag wins. Offline scans count once resolved.
+  for (const i of items) if (!latest.has(i.scannedValue)) latest.set(i.scannedValue, i.pending ? 'pending' : i.scanResult)
   let found = 0
   let missing = 0
   for (const r of latest.values()) {
     if (r === 'Success') found++
-    else missing++
+    else if (r !== 'pending') missing++
   }
   return { unique: latest.size, found, missing }
 }

@@ -49,6 +49,7 @@ export function DuplicateWizard({ source, onClose }: { source: Asset; onClose: (
         tags = tags.filter((_, i) => !recheck[i])
       }
 
+      if (!tags.length) throw new Error(t('duplicate.noFreeTags'))
       setPhase({ step: 'labels', done: 0, total: tags.length })
       const files: { tag: string; file: Blob }[] = []
       for (const tag of tags) {
@@ -64,8 +65,8 @@ export function DuplicateWizard({ source, onClose }: { source: Asset; onClose: (
           const res = await api.assets.uploadDataMatrix(batch)
           urls.push(...batch.map((b, i) => res.data.urls[res.data.assetTags.indexOf(b.tag)] ?? res.data.urls[i] ?? ''))
         } catch (e) {
-          // Without Cloudinary on the server the whole upload fails; copies are still created.
-          if (e instanceof ApiError && e.status >= 400) {
+          // Without Cloudinary the server answers 400/500 for every upload; copies are still created without labels.
+          if (e instanceof ApiError && (e.status === 400 || e.status >= 500)) {
             uploadUnavailable = true
             urls.push(...batch.map(() => ''))
           } else throw e
@@ -76,10 +77,17 @@ export function DuplicateWizard({ source, onClose }: { source: Asset; onClose: (
 
       setPhase({ step: 'create', done: 0, total: tags.length })
       const created: string[] = []
-      for (const part of chunk(tags, 100)) {
-        const res = await api.assets.bulkCreate(part.map((tag) => copyPayload(source, tag, urls[tags.indexOf(tag)])))
-        created.push(...(res.data.assets ?? []).map((a) => a.assetTag))
-        setPhase({ step: 'create', done: created.length, total: tags.length })
+      try {
+        for (const part of chunk(tags, 100)) {
+          const res = await api.assets.bulkCreate(part.map((tag) => copyPayload(source, tag, urls[tags.indexOf(tag)])))
+          created.push(...(res.data.assets ?? []).map((a) => a.assetTag))
+          setPhase({ step: 'create', done: created.length, total: tags.length })
+        }
+      } catch (e) {
+        // Remove labels uploaded for copies that were not created, so no orphan images stay behind.
+        const orphaned = tags.filter((tag, i) => urls[i] && !created.includes(tag))
+        if (orphaned.length) await api.assets.deleteDataMatrix(orphaned).catch(() => {})
+        throw e
       }
       await invalidate('assets')
       setResult({ created, labelFailed: uploadUnavailable ? tags : failed })
