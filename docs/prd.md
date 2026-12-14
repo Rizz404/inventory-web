@@ -226,20 +226,20 @@ Legend: **Roles** follow the backend middleware (`any` = any signed-in user). **
 |---|---|---|---|
 | `GET /users/profile` | any | AUTH-3, PROF-1 | ✅ |
 | `PATCH /users/profile` (JSON) | any | PROF-1 | ✅ |
-| `PATCH /users/profile` (multipart `avatar`) | any | PROF-1 | ⬜ |
+| `PATCH /users/profile` (multipart `avatar`) | any | PROF-1 | ⬜✅ |
 | `PATCH /users/profile/password` | any | PROF-2 | ⬜✅ |
 | `GET /users/profile/statistics` | any | PROF-3, DASH-2, AST-8 | ⬜✅ |
 | `GET /users` | any | USR-1, pickers | ⬜✅ |
 | `GET /users/cursor` | any | user picker (infinite) | ⬜ |
 | `GET /users/count` | any | USR-1 tab counts | ⬜✅ |
 | `GET /users/statistics` | any | USR-4 | ⬜ |
-| `GET /users/:id` | any | USR-2, USR-6 | ⬜ |
+| `GET /users/:id` | any | USR-2, USR-6 | ⬜✅ |
 | `GET /users/name/:name`, `GET /users/email/:email` | any | USR-2 (duplicate hint) | ⬜ |
-| `GET /users/check/name/:name`, `/check/email/:email`, `/check/:id` | any | USR-2 | ⬜ |
-| `POST /users` (JSON or multipart) | Admin | USR-2 | ⬜ |
+| `GET /users/check/name/:name`, `/check/email/:email`, `/check/:id` | any | USR-2 | ⬜✅ |
+| `POST /users` (JSON or multipart) | Admin | USR-2 | ⬜✅ |
 | `POST /users/bulk` | Admin | USR-5 | ⬜ |
-| `PATCH /users/:id` | Admin | USR-2 | ⬜ |
-| `PATCH /users/:id/password` | Admin | USR-3 | ⬜ |
+| `PATCH /users/:id` | Admin | USR-2 | ⬜✅ |
+| `PATCH /users/:id/password` | Admin | USR-3 | ⬜✅ |
 | `DELETE /users/:id`, `POST /users/bulk-delete` | Admin | USR-1 | ⬜✅ |
 | `POST /users/export/list` | Admin, Staff | USR-1 | ⬜✅ |
 
@@ -248,17 +248,21 @@ Legend: **Roles** follow the backend middleware (`any` = any signed-in user). **
 | Endpoint | Roles | Req | Status |
 |---|---|---|---|
 | `GET /categories` | any | CAT-1, filter options | ✅ |
-| `GET /categories/cursor`, `/count`, `/:id` | any | pickers, CAT-2 | ⬜ |
+| `GET /categories/:id` | any | pickers | ✅ |
+| `GET /categories/cursor`, `/count` | any | — | ⬜ |
 | `GET /categories/statistics` | any | CAT-3 | ⬜ |
-| `GET /categories/code/:code`, `/check/code/:code`, `/check/:id` | any | CAT-2 | ⬜ |
-| `POST /categories` (JSON or multipart `image`), `PATCH /categories/:id` | Admin | CAT-2 | ⬜ |
+| `GET /categories/check/code/:code` | any | CAT-2 | ✅ |
+| `GET /categories/code/:code`, `/check/:id` | any | — | ⬜ |
+| `POST /categories` (JSON or multipart `image`), `PATCH /categories/:id` | Admin | CAT-2 | ⬜✅ |
 | `POST /categories/bulk` | Admin | CAT-4 | ⬜ |
 | `DELETE /categories/:id`, `POST /categories/bulk-delete` | Admin | CAT-1 | ⬜✅ |
 | `GET /locations` | any | LOC-1, filter options | ✅ |
-| `GET /locations/cursor`, `/count`, `/:id` | any | pickers, LOC-2 | ⬜ |
+| `GET /locations/:id` | any | pickers | ✅ |
+| `GET /locations/cursor`, `/count` | any | — | ⬜ |
 | `GET /locations/statistics` | any | LOC-3 | ⬜ |
-| `GET /locations/code/:code`, `/check/code/:code`, `/check/:id` | any | LOC-2 | ⬜ |
-| `POST /locations`, `PATCH /locations/:id` | Admin | LOC-2 | ⬜ |
+| `GET /locations/check/code/:code` | any | LOC-2 | ✅ |
+| `GET /locations/code/:code`, `/check/:id` | any | — | ⬜ |
+| `POST /locations`, `PATCH /locations/:id` | Admin | LOC-2 | ⬜✅ |
 | `POST /locations/bulk` | Admin | LOC-4 | ⬜ |
 | `DELETE /locations/:id`, `POST /locations/bulk-delete` | Admin | LOC-1 | ⬜✅ |
 
@@ -272,15 +276,16 @@ Legend: **Roles** follow the backend middleware (`any` = any signed-in user). **
 | `GET /assets/cursor` | any | asset picker, phone list | ⬜ |
 | `GET /assets/count` | any | AST-1 tab counts | ⬜✅ |
 | `GET /assets/tag/:tag` | any | SCAN-1 | ⬜✅ |
-| `GET /assets/check/tag/:tag`, `/check/serial/:serial`, `/check/:id` | any | AST-2 | ⬜ |
-| `POST /assets/generate-tag` | any | AST-2 | ⬜ |
+| `GET /assets/check/tag/:tag`, `/check/serial/:serial`, `/check/:id` | any | AST-2 | ⬜✅ |
+| `POST /assets/generate-tag` | any | AST-2 | ⬜✅ |
 | `POST /assets/generate-bulk-tags` | any | AST-4 | ⬜ |
-| `GET /assets/images` | any | AST-3 | ⬜ |
-| `POST /assets` (JSON or multipart `dataMatrixImage`), `PATCH /assets/:id` | Admin, Staff | AST-2 | ⬜ |
+| `GET /assets/images` | any | AST-3 | ⬜✅ |
+| `POST /assets`, `PATCH /assets/:id` (JSON) | Admin, Staff | AST-2 | ✅ |
+| `POST /assets`, `PATCH /assets/:id` (multipart `dataMatrixImage`) | Admin, Staff | AST-2, category change | ⬜ |
 | `POST /assets/bulk` | Admin, Staff | AST-4, AST-5 | ⬜ |
 | `DELETE /assets/:id`, `POST /assets/bulk-delete` | Admin, Staff | AST-1, AST-6 | ⬜✅ |
-| `POST /assets/upload/template-images` | Admin, Staff | AST-3 | ⬜ |
-| `POST /assets/upload/bulk-images`, `POST /assets/delete/bulk-images` | Admin, Staff | AST-3 | ⬜ |
+| `POST /assets/upload/template-images` | Admin, Staff | AST-3 | ⬜✅ |
+| `POST /assets/upload/bulk-images`, `POST /assets/delete/bulk-images` | Admin, Staff | AST-3 | ⬜✅ |
 | `POST /assets/upload/bulk-datamatrix`, `POST /assets/delete/bulk-datamatrix` | Admin, Staff | AST-4 | ⬜ |
 | `POST /assets/export/list` | Admin, Staff | AST-1 | ⬜✅ |
 | `POST /assets/export/datamatrix` | Admin, Staff | AST-1 | ⬜✅ |
@@ -290,13 +295,13 @@ Legend: **Roles** follow the backend middleware (`any` = any signed-in user). **
 
 | Endpoint | Roles | Req | Status |
 |---|---|---|---|
-| `POST /scan-logs` | any | SCAN-2 | ⬜ |
+| `POST /scan-logs` | any | SCAN-2 | ⬜✅ |
 | `POST /scan-logs/bulk` | any | SCAN-4 | ⬜ |
 | `GET /scan-logs` | any | LOG-1 | ✅ |
 | `GET /scan-logs/cursor`, `/count`, `/:id`, `/check/:id` | any | LOG-1 | ⬜ |
 | `GET /scan-logs/statistics` | any | LOG-2 | ⬜ |
-| `GET /scan-logs/asset/:assetId` | any | AST-6 | ⬜ |
-| `GET /scan-logs/user/:userId` | any | USR-6 | ⬜ |
+| `GET /scan-logs/asset/:assetId` | any | AST-6 | ⬜✅ |
+| `GET /scan-logs/user/:userId` | any | USR-6 | ⬜✅ |
 | `DELETE /scan-logs/:id`, `POST /scan-logs/bulk-delete` | Admin | LOG-1 | ⬜✅ |
 | `POST /scan-logs/export/list` | Admin, Staff | LOG-1 | ⬜✅ |
 
@@ -308,9 +313,9 @@ Legend: **Roles** follow the backend middleware (`any` = any signed-in user). **
 | `GET /asset-movements/statistics` | any | DASH-1, MOV-4 | ✅ |
 | `GET /asset-movements` | any | MOV-1 | ✅ |
 | `GET /asset-movements/cursor`, `/count`, `/:id`, `/check/:id` | any | MOV-1, MOV-3 | ⬜ |
-| `POST /asset-movements` | Admin, Staff | MOV-2 | ⬜ |
-| `POST /asset-movements/bulk` | Admin, Staff | MOV-2 (move many assets to one place) | ⬜ |
-| `PATCH /asset-movements/:id` | Admin, Staff | MOV-3 | ⬜ |
+| `POST /asset-movements` | Admin, Staff | MOV-2 | ⬜✅ |
+| `POST /asset-movements/bulk` | Admin, Staff | MOV-2 (move many assets to one place) | ⬜✅ |
+| `PATCH /asset-movements/:id` | Admin, Staff | MOV-3 | ⬜✅ |
 | `DELETE /asset-movements/:id`, `POST /asset-movements/bulk-delete` | Admin, Staff | MOV-3, MOV-1 | ⬜✅ |
 | `POST /asset-movements/export/list` | Admin, Staff | MOV-1 | ⬜✅ |
 
@@ -321,14 +326,14 @@ Legend: **Roles** follow the backend middleware (`any` = any signed-in user). **
 | `GET /maintenance/schedules/statistics` | any | DASH-1, MNT-6 | ✅ |
 | `GET /maintenance/schedules`, `/count` | any | MNT-1 | ✅ |
 | `GET /maintenance/schedules/cursor`, `/:id`, `/check/:id` | any | MNT-1, MNT-2 | ⬜ |
-| `POST /maintenance/schedules`, `PATCH /maintenance/schedules/:id` | Admin, Staff | MNT-2, MNT-3 | ⬜ |
-| `POST /maintenance/schedules/bulk` | Admin, Staff | MNT-2 (same plan for many assets) | ⬜ |
+| `POST /maintenance/schedules`, `PATCH /maintenance/schedules/:id` | Admin, Staff | MNT-2, MNT-3 | ⬜✅ |
+| `POST /maintenance/schedules/bulk` | Admin, Staff | MNT-2 (same plan for many assets) | ⬜✅ |
 | `DELETE /maintenance/schedules/:id`, `POST /maintenance/schedules/bulk-delete` | Admin, Staff | MNT-1 | ⬜✅ |
 | `POST /maintenance/schedules/export/list` | Admin, Staff | MNT-1 | ⬜✅ |
 | `GET /maintenance/records`, `/count` | any | MNT-4 | ✅ |
 | `GET /maintenance/records/cursor`, `/:id`, `/check/:id` | any | MNT-4, MNT-5 | ⬜ |
 | `GET /maintenance/records/statistics` | any | MNT-6 | ⬜ |
-| `POST /maintenance/records`, `PATCH /maintenance/records/:id` | Admin, Staff | MNT-5 | ⬜ |
+| `POST /maintenance/records`, `PATCH /maintenance/records/:id` | Admin, Staff | MNT-5 | ⬜✅ |
 | `POST /maintenance/records/bulk` | Admin, Staff | MNT-5 (spreadsheet import) | ⬜ |
 | `DELETE /maintenance/records/:id`, `POST /maintenance/records/bulk-delete` | Admin, Staff | MNT-4 | ⬜✅ |
 | `POST /maintenance/records/export/list` | Admin, Staff | MNT-4 | ⬜✅ |
@@ -341,9 +346,9 @@ Legend: **Roles** follow the backend middleware (`any` = any signed-in user). **
 | `GET /issue-reports/statistics` | any | DASH-1, ISS-5 | ✅ |
 | `GET /issue-reports/count`, `/:id` | any | ISS-1 (facet counts, issue detail) | ✅ |
 | `GET /issue-reports/cursor`, `/check/:id` | any | ISS-1 | ⬜ |
-| `POST /issue-reports` | any | ISS-2 | ⬜ |
+| `POST /issue-reports` | any | ISS-2 | ⬜✅ |
 | `POST /issue-reports/bulk` | any | ISS-2 (spreadsheet import, Admin/Staff UI only) | ⬜ |
-| `PATCH /issue-reports/:id` | Admin, Staff | ISS-3 | ⬜ |
+| `PATCH /issue-reports/:id` | Admin, Staff | ISS-3 | ⬜✅ |
 | `DELETE /issue-reports/:id`, `POST /issue-reports/bulk-delete` | Admin, Staff | ISS-4 | ⬜✅ |
 | `POST /issue-reports/export/list` | Admin, Staff | ISS-4 | ⬜✅ |
 
@@ -356,8 +361,8 @@ Legend: **Roles** follow the backend middleware (`any` = any signed-in user). **
 | `GET /notifications/count` | any | DASH-3 | ⬜✅ |
 | `PATCH /notifications/mark-read`, `/mark-unread` | any | NTF-1 | ⬜✅ |
 | `GET /notifications/statistics` | Admin, Staff | NTF-4 | ⬜ |
-| `POST /notifications`, `POST /notifications/bulk` | Admin | NTF-3 | ⬜ |
-| `PATCH /notifications/:id`, `DELETE /notifications/:id`, `POST /notifications/bulk-delete` | Admin | NTF-3 | ⬜ |
+| `POST /notifications`, `POST /notifications/bulk` | Admin | NTF-3 | ⬜✅ |
+| `PATCH /notifications/:id`, `DELETE /notifications/:id`, `POST /notifications/bulk-delete` | Admin | NTF-3 | ⬜✅ |
 
 ### Outside `/api/v1`
 
