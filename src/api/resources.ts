@@ -2,15 +2,16 @@ import { request, type Query } from './client'
 import type * as S from './statistics'
 import type * as T from './types'
 
-type Params<F> = T.ListParams & F & Query
+type Params<F> = T.ListParams & Partial<F>
 const enc = encodeURIComponent
 
 /** The CRUD + list surface every inventory-api resource exposes. */
 function resource<Item, Create, Update, Filters, Stats, BulkKey extends string>(base: string, bulkKey: BulkKey) {
   return {
-    list: (query: Params<Filters> = {} as Params<Filters>) => request<T.ApiOffset<Item>>(base, { query }),
-    cursor: (query: Params<Filters> = {} as Params<Filters>) => request<T.ApiCursor<Item>>(`${base}/cursor`, { query }),
-    count: (query: Partial<Filters> & { search?: string } & Query = {}) => request<T.ApiSuccess<number>>(`${base}/count`, { query }),
+    list: (query: Params<Filters> = {}) => request<T.ApiOffset<Item>>(base, { query: query as Query }),
+    cursor: (query: Params<Filters> = {}) => request<T.ApiCursor<Item>>(`${base}/cursor`, { query: query as Query }),
+    count: (query: Partial<Filters> & { search?: string } = {}) =>
+      request<T.ApiSuccess<number>>(`${base}/count`, { query: query as Query }),
     get: (id: string) => request<T.ApiSuccess<Item>>(`${base}/${enc(id)}`),
     exists: (id: string) => request<T.ApiSuccess<T.Exists>>(`${base}/check/${enc(id)}`),
     create: (body: Create | FormData) => request<T.ApiSuccess<Item>>(base, { method: 'POST', body }),
@@ -83,7 +84,7 @@ export const api = {
     generateBulkTags: (categoryId: string, quantity: number) =>
       request<T.ApiSuccess<T.GeneratedTags>>('/assets/generate-bulk-tags', { method: 'POST', body: { categoryId, quantity } }),
     templateImages: (query: { limit?: number; cursor?: string } = {}) =>
-      request<T.ApiCursor<T.TemplateImage>>('/assets/images', { query }),
+      request<T.ApiCursor<T.TemplateImage>>('/assets/images', { query: query as Query }),
     uploadTemplateImages: (files: File[]) => {
       const fd = new FormData()
       files.forEach((f) => fd.append('templateImages', f))
@@ -118,9 +119,9 @@ export const api = {
     ...resource<T.ScanLog, T.ScanLogPayload, never, T.ScanLogFilters, S.ScanLogStatistics, 'scanLogs'>('/scan-logs', 'scanLogs'),
     /** No pagination metadata on by-parent lists (gap B9). */
     byAsset: (assetId: string, query: Params<T.ScanLogFilters> = {}) =>
-      request<T.ApiSuccess<T.ScanLog[] | null>>(`/scan-logs/asset/${enc(assetId)}`, { query }),
+      request<T.ApiSuccess<T.ScanLog[] | null>>(`/scan-logs/asset/${enc(assetId)}`, { query: query as Query }),
     byUser: (userId: string, query: Params<T.ScanLogFilters> = {}) =>
-      request<T.ApiSuccess<T.ScanLog[] | null>>(`/scan-logs/user/${enc(userId)}`, { query }),
+      request<T.ApiSuccess<T.ScanLog[] | null>>(`/scan-logs/user/${enc(userId)}`, { query: query as Query }),
   },
   movements: {
     ...resource<T.AssetMovement, T.AssetMovementPayload, T.UpdateAssetMovementPayload, T.MovementFilters, S.MovementStatistics, 'assetMovements'>(
@@ -128,7 +129,7 @@ export const api = {
       'assetMovements',
     ),
     byAsset: (assetId: string, query: Params<T.MovementFilters> = {}) =>
-      request<T.ApiSuccess<T.AssetMovement[] | null>>(`/asset-movements/asset/${enc(assetId)}`, { query }),
+      request<T.ApiSuccess<T.AssetMovement[] | null>>(`/asset-movements/asset/${enc(assetId)}`, { query: query as Query }),
   },
   schedules: resource<
     T.MaintenanceSchedule,
