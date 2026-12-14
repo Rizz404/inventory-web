@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ISSUE_STATUSES, PRIORITIES } from '@/api/enums'
 import { api } from '@/api/resources'
@@ -11,6 +12,8 @@ import { DataTable, type Column } from '@/components/DataTable'
 import { DateRange, FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { ExportMenu } from '@/components/ExportMenu'
 import { PageHeader } from '@/components/PageHeader'
+import { NewButton } from '@/components/RowButtons'
+import { IssueReportForm } from '@/features/issues/IssueReportForm'
 import { Empty } from '@/components/QueryState'
 import { formatDate } from '@/format'
 import { day, exportBody, inclusiveEnd, parseList, pick, rfc3339, str, toQuery, type ListSearch } from '@/lib/list'
@@ -59,6 +62,7 @@ function IssuesPage() {
   const mine = s.scope === 'mine' || (isEmployee && s.scope !== 'all')
   const reporters = useUserOptions()
   const can = useCan()
+  const [reporting, setReporting] = useState(false)
   const del = useListDelete({
     resource: 'issues',
     enabled: can('issues.delete'),
@@ -92,7 +96,9 @@ function IssuesPage() {
       className: 'max-w-96',
       cell: (i) => (
         <>
-          <span className="block truncate font-medium">{i.title}</span>
+          <Link to="/issues/$id" params={{ id: i.id }} className="block truncate font-medium hover:underline">
+            {i.title}
+          </Link>
           <span className="block truncate text-xs text-ink-2">{i.issueType}</span>
         </>
       ),
@@ -132,7 +138,9 @@ function IssuesPage() {
       <PageHeader
         title={t('nav.issues')}
         actions={
-          can('issues.export') && (
+          <>
+          {can('issues.create') && <NewButton onClick={() => setReporting(true)}>{t('issueForm.open')}</NewButton>}
+          {can('issues.export') && (
             <ExportMenu
               prefix="issue_reports"
               run={(format) =>
@@ -149,9 +157,11 @@ function IssuesPage() {
                 )
               }
             />
-          )
+          )}
+          </>
         }
       />
+      {reporting && <IssueReportForm onClose={() => setReporting(false)} />}
       <ListToolbar
         search={s.search}
         onSearch={(search) => set({ search })}
@@ -206,7 +216,9 @@ function IssuesPage() {
         card={(i) => (
           <>
             <p className="flex items-start justify-between gap-2">
-              <span className="min-w-0 font-medium">{i.title}</span>
+              <Link to="/issues/$id" params={{ id: i.id }} className="min-w-0 font-medium hover:underline">
+                {i.title}
+              </Link>
               <PriorityChip value={i.priority} />
             </p>
             <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-2">

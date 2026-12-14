@@ -1,4 +1,4 @@
-import type { FieldValues, Path, UseFormSetError } from 'react-hook-form'
+import type { FieldError, FieldValues, Path, UseFormSetError } from 'react-hook-form'
 import { ApiError } from '@/api/client'
 
 /** Go struct field (as returned in `error[].field`, backend gap B12) -> camelCase JSON key. */
@@ -33,4 +33,13 @@ export function applyServerErrors<T extends FieldValues>(
     else unmatched.push(f.message)
   }
   return unmatched
+}
+
+/**
+ * Message for an input: server and manual errors carry already-localised text; zod's own messages
+ * are English defaults, so client validation shows the i18n fallback instead.
+ */
+export function fieldError(err: FieldError | undefined, fallback: string) {
+  if (!err) return undefined
+  return (err.type === 'server' || err.type === 'manual') && err.message ? err.message : fallback
 }

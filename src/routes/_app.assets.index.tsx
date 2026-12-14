@@ -13,6 +13,8 @@ import { BulkDeleteButton, DeleteResult, DeleteRowButton } from '@/components/De
 import { ExportMenu } from '@/components/ExportMenu'
 import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
+import { NewButton } from '@/components/RowButtons'
+import { AssetForm } from '@/features/assets/AssetForm'
 import { saveExport } from '@/lib/download'
 import { useErrorMessage } from '@/lib/errors'
 import { exportBody, parseList, pick, str, type ListSearch } from '@/lib/list'
@@ -56,6 +58,7 @@ function AssetsPage() {
   const set = (patch: Partial<AssetSearch>) => navigate({ search: (prev) => ({ ...prev, page: undefined, ...patch }) })
   const selection = useSelection()
   const [deleted, setDeleted] = useState<BulkDeleteResult | null>(null)
+  const [creating, setCreating] = useState(false)
   const categories = useCategoryOptions()
   const locations = useLocationOptions()
   const users = useUserOptions()
@@ -82,7 +85,9 @@ function AssetsPage() {
       <PageHeader
         title={s.mine ? t('nav.myAssets') : t('nav.allAssets')}
         actions={
-          can('assets.export') && (
+          <>
+          {can('assets.write') && <NewButton onClick={() => setCreating(true)}>{t('assetForm.new')}</NewButton>}
+          {can('assets.export') && (
             <>
               <LabelSheetButton search={s} filters={filters} />
               <ExportMenu
@@ -91,9 +96,11 @@ function AssetsPage() {
                 run={(format, o) => api.assets.exportList({ ...exportBody(format, s, filters), ...o })}
               />
             </>
-          )
+          )}
+          </>
         }
       />
+      {creating && <AssetForm onClose={() => setCreating(false)} />}
       <ListToolbar
         search={s.search}
         onSearch={(search) => set({ search })}

@@ -242,7 +242,8 @@ export interface ScanLog {
   scanResult: ScanResult
 }
 export interface ScanLogPayload {
-  assetId?: string
+  /** Not omitempty on the backend: send null when no asset matched. */
+  assetId: string | null
   scannedValue: string
   scanMethod: ScanMethod
   scanLocationLat?: number

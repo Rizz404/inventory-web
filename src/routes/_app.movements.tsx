@@ -1,12 +1,18 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/api/resources'
 import { SORT } from '@/api/sort'
+import type { AssetMovement } from '@/api/types'
 import { requireRole, useCan } from '@/auth'
 import { DateRange, FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { ExportMenu } from '@/components/ExportMenu'
 import { PageHeader } from '@/components/PageHeader'
+import { EditRowButton, NewButton } from '@/components/RowButtons'
+import { WithDetail } from '@/components/WithDetail'
+import { EditMovementForm } from '@/features/movements/EditMovementForm'
+import { MovementForm } from '@/features/movements/MovementForm'
 import { Pagination } from '@/components/Pagination'
 import { Empty, ErrorPanel, Skeleton } from '@/components/QueryState'
 import { Waybill } from '@/components/Waybill'
@@ -51,6 +57,9 @@ function MovementsPage() {
   const locations = useLocationOptions()
   const users = useUserOptions()
   const can = useCan()
+  const canWrite = can('movements.write')
+  const [creating, setCreating] = useState(false)
+  const [editing, setEditing] = useState<AssetMovement | null>(null)
   const del = useListDelete({
     resource: 'movements',
     enabled: can('movements.delete'),
@@ -76,6 +85,20 @@ function MovementsPage() {
     placeholderData: keepPreviousData,
   })
 
+  const newestFirst = (s.sortBy ?? 'movementDate') === 'movementDate' && (s.sortOrder ?? 'desc') === 'desc' && !s.page
+  const latest = new Set<string>()
+  if (newestFirst && q.data?.data) {
+    const seen = new Set<string>()
+    for (const m of q.data.data) {
+      if (seen.has(m.assetId)) continue
+      seen.add(m.assetId)
+      latest.add(m.id)
+    }
+  }
+  // With other filters active, the newest visible row may not be the newest overall; require an asset filter or no filters.
+  const narrowed = !!(s.fromLocationId || s.toLocationId || s.fromUserId || s.toUserId || s.movedBy || s.dateFrom || s.dateTo || s.search)
+  if (narrowed) latest.clear()
+
   const filtered = !!(s.search || s.assetId || s.fromLocationId || s.toLocationId || s.fromUserId || s.toUserId || s.movedBy || s.dateFrom || s.dateTo)
 
   return (
@@ -83,7 +106,9 @@ function MovementsPage() {
       <PageHeader
         title={t('nav.movements')}
         actions={
-          can('movements.export') && (
+          <>
+          {canWrite && <NewButton onClick={() => setCreating(true)}>{t('moveForm.new')}</NewButton>}
+          {can('movements.export') && (
             <ExportMenu
               prefix="asset_movements"
               run={(format) =>
@@ -101,9 +126,16 @@ function MovementsPage() {
                 )
               }
             />
-          )
+          )}
+          </>
         }
       />
+      {creating && <MovementForm assetId={s.assetId} onClose={() => setCreating(false)} />}
+      {editing && (
+        <WithDetail item={editing} queryKey="movements" fetch={(id) => api.movements.get(id)} onClose={() => setEditing(null)}>
+          {(m) => <EditMovementForm movement={m} onClose={() => setEditing(null)} />}
+        </WithDetail>
+      )}
       <ListToolbar
         search={s.search}
         onSearch={(search) => set({ search })}
@@ -132,6 +164,7 @@ function MovementsPage() {
             ) : (
               <ul className="divide-y divide-rule" aria-label={t('nav.movements')}>
                 {q.data.data.map((m) => (
+
                   <Waybill
                     key={m.id}
                     assetId={m.assetId}
@@ -153,7 +186,14 @@ function MovementsPage() {
                         />
                       )
                     }
-                    actions={del.row(m.id, m.asset?.assetTag ?? '')}
+                    actions={
+                      <>
+                        {canWrite && latest.has(m.id) && (
+                          <EditRowButton label={t('moveForm.editTitle', { tag: m.asset?.assetTag ?? '' })} onClick={() => setEditing(m)} />
+                        )}
+                        {del.row(m.id, m.asset?.assetTag ?? '')}
+                      </>
+                    }
                   />
                 ))}
               </ul>
