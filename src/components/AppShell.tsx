@@ -23,13 +23,13 @@ export function AppShell({ user }: { user: User }) {
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-label focus:p-2"
       >
-        Skip to content
+        {t('shell.skip')}
       </a>
 
       {/* Kraft rail: desktop sidebar, mobile drawer */}
       <aside
         className={`fixed inset-y-0 left-0 z-40 w-64 -translate-x-full bg-kraft-200 text-kraft-ink transition-transform duration-300 ease-[var(--ease-out-expo)] lg:sticky lg:top-0 lg:h-dvh lg:w-auto lg:translate-x-0 ${drawer ? 'translate-x-0' : ''}`}
-        aria-label="Primary"
+        aria-label={t('shell.primaryNav')}
       >
         <div className="flex h-full flex-col">
           <div className="flex h-14 items-center justify-between gap-2 px-4">
@@ -173,7 +173,7 @@ function BottomTabs({ user }: { user: User }) {
 
   return (
     <nav
-      aria-label="Tabs"
+      aria-label={t('shell.tabs')}
       className="fixed inset-x-0 bottom-0 z-20 flex h-16 items-stretch border-t border-rule bg-label pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       {left.map((i) => (

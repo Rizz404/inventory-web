@@ -22,6 +22,9 @@ const en = {
     more: 'More',
   },
   shell: {
+    skip: 'Skip to content',
+    primaryNav: 'Main navigation',
+    tabs: 'Quick navigation',
     search: 'Search assets by tag or name',
     language: 'Language',
     signOut: 'Sign out',

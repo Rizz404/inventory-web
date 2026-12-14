@@ -25,6 +25,9 @@ const ja: Messages = {
     more: 'その他',
   },
   shell: {
+    skip: 'コンテンツへ移動',
+    primaryNav: 'メインナビゲーション',
+    tabs: 'クイックナビゲーション',
     search: 'タグまたは名前で資産を検索',
     language: '言語',
     signOut: 'ログアウト',

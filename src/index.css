@@ -86,6 +86,12 @@
     font-size: 0.9375rem;
     line-height: 1.5;
   }
+  /* Japanese has no spaces between words: break long runs and keep kinsoku line-break rules. */
+  html:lang(ja) body {
+    line-break: strict;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
   ::selection {
     background: var(--color-sticker);
     color: var(--color-ink);

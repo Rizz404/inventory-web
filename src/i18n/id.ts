@@ -24,6 +24,9 @@ const id: Messages = {
     more: 'Lainnya',
   },
   shell: {
+    skip: 'Lewati ke konten',
+    primaryNav: 'Navigasi utama',
+    tabs: 'Navigasi cepat',
     search: 'Cari aset berdasarkan tag atau nama',
     language: 'Bahasa',
     signOut: 'Keluar',
