@@ -24,6 +24,7 @@ import { Route as AppScanLogsRouteImport } from './routes/_app.scan-logs'
 import { Route as AppUsersRouteImport } from './routes/_app.users'
 import { Route as AppAssetsIndexRouteImport } from './routes/_app.assets.index'
 import { Route as AppAssetsIdRouteImport } from './routes/_app.assets.$id'
+import { Route as AppIssuesIdRouteImport } from './routes/_app.issues_.$id'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -99,6 +100,11 @@ const AppAssetsIdRoute = AppAssetsIdRouteImport.update({
   path: '/assets/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppIssuesIdRoute = AppIssuesIdRouteImport.update({
+  id: '/issues_/$id',
+  path: '/issues/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/scan-logs': typeof AppScanLogsRoute
   '/users': typeof AppUsersRoute
   '/assets/$id': typeof AppAssetsIdRoute
+  '/issues/$id': typeof AppIssuesIdRoute
   '/assets/': typeof AppAssetsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -130,6 +137,7 @@ export interface FileRoutesByTo {
   '/users': typeof AppUsersRoute
   '/': typeof AppIndexRoute
   '/assets/$id': typeof AppAssetsIdRoute
+  '/issues/$id': typeof AppIssuesIdRoute
   '/assets': typeof AppAssetsIndexRoute
 }
 export interface FileRoutesById {
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/_app/users': typeof AppUsersRoute
   '/_app/': typeof AppIndexRoute
   '/_app/assets/$id': typeof AppAssetsIdRoute
+  '/_app/issues_/$id': typeof AppIssuesIdRoute
   '/_app/assets/': typeof AppAssetsIndexRoute
 }
 export interface FileRouteTypes {
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/scan-logs'
     | '/users'
     | '/assets/$id'
+    | '/issues/$id'
     | '/assets/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -182,6 +192,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/'
     | '/assets/$id'
+    | '/issues/$id'
     | '/assets'
   id:
     | '__root__'
@@ -199,6 +210,7 @@ export interface FileRouteTypes {
     | '/_app/users'
     | '/_app/'
     | '/_app/assets/$id'
+    | '/_app/issues_/$id'
     | '/_app/assets/'
   fileRoutesById: FileRoutesById
 }
@@ -314,6 +326,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAssetsIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/issues_/$id': {
+      id: '/_app/issues_/$id'
+      path: '/issues/$id'
+      fullPath: '/issues/$id'
+      preLoaderRoute: typeof AppIssuesIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -330,6 +349,7 @@ interface AppRouteChildren {
   AppUsersRoute: typeof AppUsersRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAssetsIdRoute: typeof AppAssetsIdRoute
+  AppIssuesIdRoute: typeof AppIssuesIdRoute
   AppAssetsIndexRoute: typeof AppAssetsIndexRoute
 }
 
@@ -346,6 +366,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppUsersRoute: AppUsersRoute,
   AppIndexRoute: AppIndexRoute,
   AppAssetsIdRoute: AppAssetsIdRoute,
+  AppIssuesIdRoute: AppIssuesIdRoute,
   AppAssetsIndexRoute: AppAssetsIndexRoute,
 }
 

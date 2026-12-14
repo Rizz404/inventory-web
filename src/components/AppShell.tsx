@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { User } from '@/api/types'
 import { auth } from '@/auth'
+import { useUnreadCount } from '@/lib/notifications'
 import { navFor, tabsFor } from '@/nav'
 import { LanguageSelect } from './LanguageSelect'
 import { LabelMark } from './LabelMark'
@@ -135,14 +136,31 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
       </form>
       <div className="ml-auto flex items-center gap-1">
         <LanguageSelect className="hidden sm:block" />
-        <Link to="/notifications" className="btn btn-ghost h-9 w-9 px-0" aria-label={t('nav.notifications')}>
-          <Bell size={18} />
-        </Link>
+        <NotificationBell />
         <button type="button" className="btn btn-ghost h-9 w-9 px-0" aria-label={t('shell.signOut')} onClick={() => auth.logout()}>
           <LogOut size={18} />
         </button>
       </div>
     </header>
+  )
+}
+
+function NotificationBell() {
+  const { t } = useTranslation()
+  const count = useUnreadCount().data ?? 0
+  const label = count > 0 ? `${t('nav.notifications')}, ${t('notifications.unreadCount', { count })}` : t('nav.notifications')
+  return (
+    <Link to="/notifications" className="btn btn-ghost relative h-9 w-9 px-0" aria-label={label}>
+      <Bell size={18} />
+      {count > 0 && (
+        <span
+          aria-hidden
+          className="absolute -top-0.5 -right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-paper bg-sticker px-1 text-[10px] leading-none font-bold text-ink tabular-nums"
+        >
+          {count > 99 ? '99+' : count}
+        </span>
+      )}
+    </Link>
   )
 }
 

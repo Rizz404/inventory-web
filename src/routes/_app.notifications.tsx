@@ -1,6 +1,200 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { Pending } from '@/components/Pending'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { createFileRoute, Link, useNavigate, type LinkProps } from '@tanstack/react-router'
+import { CheckCheck, Circle, LoaderCircle } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { NOTIFICATION_PRIORITIES, NOTIFICATION_TYPES } from '@/api/enums'
+import { api } from '@/api/resources'
+import type { Notification, NotificationPriority, NotificationType } from '@/api/types'
+import { requireRole, useUser } from '@/auth'
+import { NotificationPriorityChip } from '@/components/Chip'
+import { CursorList } from '@/components/CursorList'
+import { BulkBar } from '@/components/DataTable'
+import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
+import { PageHeader } from '@/components/PageHeader'
+import { Empty } from '@/components/QueryState'
+import { formatDate, formatDateTime } from '@/format'
+import { useErrorMessage } from '@/lib/errors'
+import { bool, pick, str } from '@/lib/list'
+import { notificationLink } from '@/lib/notificationLink'
+import { allUnreadIds, useMarkNotifications, useUnreadCount } from '@/lib/notifications'
+import { useSelection } from '@/lib/selection'
+
+const PAGE_SIZE = 20
+
+interface NotificationSearch {
+  search?: string
+  type?: NotificationType
+  priority?: NotificationPriority
+  isRead?: boolean
+}
 
 export const Route = createFileRoute('/_app/notifications')({
-  component: () => <Pending title="notifications" />,
+  beforeLoad: requireRole('notifications.view'),
+  validateSearch: (s: Record<string, unknown>): NotificationSearch => ({
+    search: str(s.search),
+    type: pick(NOTIFICATION_TYPES, s.type),
+    priority: pick(NOTIFICATION_PRIORITIES, s.priority),
+    isRead: bool(s.isRead),
+  }),
+  component: NotificationsPage,
 })
+
+function NotificationsPage() {
+  const { t } = useTranslation()
+  const s = Route.useSearch()
+  const navigate = useNavigate({ from: Route.fullPath })
+  const set = (patch: Partial<NotificationSearch>) => navigate({ search: (prev) => ({ ...prev, ...patch }) })
+  const selection = useSelection()
+  const mark = useMarkNotifications()
+  const unread = useUnreadCount()
+  const errorMessage = useErrorMessage()
+  const [status, setStatus] = useState<string | null>(null)
+  const [markingAll, setMarkingAll] = useState(false)
+
+  const filters = { search: s.search, type: s.type, priority: s.priority, isRead: s.isRead }
+  const q = useInfiniteQuery({
+    queryKey: ['notifications', 'cursor', filters],
+    queryFn: async ({ pageParam }) => {
+      const r = await api.notifications.cursor({ ...filters, limit: PAGE_SIZE, cursor: pageParam })
+      return { data: r.data ?? [], next: r.cursor.hasNextPage && r.cursor.nextCursor ? r.cursor.nextCursor : undefined }
+    },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.next as string | undefined,
+  })
+
+  const filtered = !!(s.search || s.type || s.priority || s.isRead !== undefined)
+  const selected = [...selection.ids]
+
+  async function markAll() {
+    setMarkingAll(true)
+    setStatus(null)
+    try {
+      const ids = await allUnreadIds()
+      if (ids.length) await mark.mutateAsync({ ids, read: true })
+      setStatus(t('notifications.markedAll'))
+    } catch (e) {
+      setStatus(errorMessage(e))
+    } finally {
+      setMarkingAll(false)
+    }
+  }
+
+  return (
+    <>
+      <PageHeader
+        title={t('nav.notifications')}
+        actions={
+          <button type="button" className="btn" disabled={markingAll || !unread.data} onClick={markAll}>
+            {markingAll ? <LoaderCircle size={15} className="animate-spin" aria-hidden /> : <CheckCheck size={15} aria-hidden />}
+            {t('notifications.markAllRead')}
+          </button>
+        }
+      >
+        {unread.data !== undefined && t('notifications.unreadCount', { count: unread.data })}
+      </PageHeader>
+      <p role="status" className="sr-only" aria-live="polite">
+        {status}
+      </p>
+      {status && <p className="mb-3 text-sm text-ink-2">{status}</p>}
+
+      <ListToolbar
+        search={s.search}
+        onSearch={(search) => set({ search })}
+        placeholder={t('notifications.search')}
+        filtered={filtered}
+        onClear={() => navigate({ search: {} })}
+      >
+        <FilterSelect
+          label={t('notifications.state')}
+          anyLabel={t('notifications.anyState')}
+          value={s.isRead === undefined ? undefined : String(s.isRead)}
+          options={[
+            { value: 'false', label: t('notifications.unread') },
+            { value: 'true', label: t('notifications.read') },
+          ]}
+          onChange={(v) => set({ isRead: bool(v) })}
+        />
+        <FilterSelect
+          label={t('notifications.type')}
+          anyLabel={t('notifications.anyType')}
+          value={s.type}
+          options={NOTIFICATION_TYPES.map((v) => ({ value: v, label: t(`notificationType.${v}`) }))}
+          onChange={(type) => set({ type })}
+        />
+        <FilterSelect
+          label={t('notifications.priority')}
+          anyLabel={t('notifications.anyPriority')}
+          value={s.priority}
+          options={NOTIFICATION_PRIORITIES.map((v) => ({ value: v, label: t(`notificationPriority.${v}`) }))}
+          onChange={(priority) => set({ priority })}
+        />
+      </ListToolbar>
+
+      <BulkBar count={selected.length} onClear={selection.clear}>
+        <button
+          type="button"
+          className="btn h-8"
+          disabled={mark.isPending}
+          onClick={() => mark.mutate({ ids: selected, read: true }, { onSuccess: selection.clear })}
+        >
+          {t('notifications.markRead')}
+        </button>
+        <button
+          type="button"
+          className="btn h-8"
+          disabled={mark.isPending}
+          onClick={() => mark.mutate({ ids: selected, read: false }, { onSuccess: selection.clear })}
+        >
+          {t('notifications.markUnread')}
+        </button>
+      </BulkBar>
+
+      <CursorList
+        label={t('nav.notifications')}
+        query={q}
+        empty={<Empty title={filtered ? t('notifications.emptyFiltered') : t('notifications.empty')} />}
+        item={(n) => (
+          <NotificationRow
+            n={n}
+            checked={selection.ids.has(n.id)}
+            onToggle={() => selection.toggle(n.id)}
+            onOpen={() => !n.isRead && mark.mutate({ ids: [n.id], read: true })}
+          />
+        )}
+      />
+      <p className="mt-4 text-xs text-ink-3">{t('notifications.pollingNote')}</p>
+    </>
+  )
+}
+
+function NotificationRow({ n, checked, onToggle, onOpen }: { n: Notification; checked: boolean; onToggle: () => void; onOpen: () => void }) {
+  const { t } = useTranslation()
+  const role = useUser()!.role
+  const link = notificationLink(n, role)
+  return (
+    <div className={`flex gap-3 px-4 py-3 ${n.isRead ? '' : 'bg-sticker-tint/35'}`}>
+      <input type="checkbox" className="mt-1 size-4 shrink-0 accent-ink" aria-label={n.title} checked={checked} onChange={onToggle} />
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {!n.isRead && (
+            <Circle size={8} className="fill-sticker text-sticker" aria-label={t('notifications.unread')} />
+          )}
+          <span className={n.isRead ? 'font-medium' : 'font-semibold'}>{n.title}</span>
+          {n.priority !== 'NORMAL' && <NotificationPriorityChip value={n.priority} />}
+        </p>
+        <p className="mt-0.5 text-sm text-ink-2">{n.message}</p>
+        <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-ink-3">
+          <span>{t(`notificationType.${n.type}`)}</span>
+          <time dateTime={n.createdAt}>{formatDateTime(n.createdAt)}</time>
+          {n.expiresAt && <span>{t('notifications.expires', { date: formatDate(n.expiresAt) ?? '' })}</span>}
+        </p>
+      </div>
+      {link && (
+        <Link {...(link as LinkProps)} className="btn h-8 shrink-0 self-center" onClick={onOpen}>
+          {t('notifications.open')}
+        </Link>
+      )}
+    </div>
+  )
+}
