@@ -2,9 +2,7 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { setApiLanguage } from '@/api/client'
 import { LANGS, type LangCode } from '@/api/types'
-import en from './en'
-import id from './id'
-import ja from './ja'
+import en, { type Messages } from './en'
 
 const STORAGE_KEY = 'inv.lang'
 
@@ -16,12 +14,28 @@ export function pickLang(tag: string | null | undefined): LangCode {
 
 const initial = pickLang(localStorage.getItem(STORAGE_KEY) ?? navigator.language)
 
-i18n.use(initReactI18next).init({
-  lng: initial,
-  fallbackLng: 'en-US',
-  resources: { 'en-US': { translation: en }, 'id-ID': { translation: id }, 'ja-JP': { translation: ja } },
-  interpolation: { escapeValue: false },
-})
+// English ships with the app as the fallback; Indonesian and Japanese load when selected.
+const loaders: Record<Exclude<LangCode, 'en-US'>, () => Promise<{ default: Messages }>> = {
+  'id-ID': () => import('./id'),
+  'ja-JP': () => import('./ja'),
+}
+
+async function ensureLoaded(lang: LangCode) {
+  if (lang === 'en-US' || i18n.hasResourceBundle(lang, 'translation')) return
+  i18n.addResourceBundle(lang, 'translation', (await loaders[lang]()).default)
+}
+
+/** Resolves once the initial language is ready; main.tsx waits for it before the first render. */
+export const i18nReady = i18n
+  .use(initReactI18next)
+  .init({
+    lng: 'en-US',
+    fallbackLng: 'en-US',
+    resources: { 'en-US': { translation: en } },
+    interpolation: { escapeValue: false },
+  })
+  .then(() => ensureLoaded(initial))
+  .then(() => i18n.changeLanguage(initial))
 
 function apply(lang: string) {
   setApiLanguage(lang)
@@ -29,8 +43,9 @@ function apply(lang: string) {
 }
 apply(initial)
 
-export function setLanguage(lang: LangCode) {
+export async function setLanguage(lang: LangCode) {
   localStorage.setItem(STORAGE_KEY, lang)
+  await ensureLoaded(lang)
   apply(lang)
   return i18n.changeLanguage(lang)
 }
