@@ -7,6 +7,7 @@ import { api } from '@/api/resources'
 import type { IssuePriority, User } from '@/api/types'
 import { useUser } from '@/auth'
 import { PriorityChip, StickerChip } from '@/components/Chip'
+import { InsightsLink } from '@/components/InsightsLink'
 import { PageHeader } from '@/components/PageHeader'
 import { PersonalStats } from '@/components/PersonalStats'
 import { ErrorPanel, Loading } from '@/components/QueryState'
@@ -114,7 +115,7 @@ function OpsView() {
   const warranty = useQuery({
     queryKey: ['assets', 'warranty-soon'],
     queryFn: () => api.assets.list({ sortBy: 'warrantyEnd', sortOrder: 'asc', limit: 100, status: 'Active' }),
-    select: (r) => r.data.filter((a) => warrantyState(a.warrantyEnd) === 'expiring'),
+    select: (r) => (r.data ?? []).filter((a) => warrantyState(a.warrantyEnd) === 'expiring'),
   })
 
   const err = assets.error ?? issues.error
@@ -143,6 +144,8 @@ function OpsView() {
             value={expiring}
             sticker={expiring > 0 ? t('dashboard.sticker') : undefined}
             hint={t('dashboard.warrantyHint')}
+            to="/assets"
+            search={{ status: 'Active', sortBy: 'warrantyEnd', sortOrder: 'asc' }}
           />
           <Tile
             label={t('dashboard.openIssues')}
@@ -150,6 +153,7 @@ function OpsView() {
             sticker={i.summary.criticalUnresolvedCount > 0 ? t('dashboard.sticker') : undefined}
             hint={t('dashboard.criticalHint', { count: i.summary.criticalUnresolvedCount })}
             to="/issues"
+            search={{ status: 'Open', scope: 'all', sortBy: 'priority', sortOrder: 'desc' }}
           />
         </dl>
       </section>
@@ -157,7 +161,11 @@ function OpsView() {
       <div className="grid gap-8 xl:grid-cols-2">
         <NeedsAttention expiring={warranty.data ?? []} />
         <RecentMovements />
+        <Upcoming />
       </div>
+      <p className="flex flex-wrap gap-2">
+        <InsightsLink resource="assets" />
+      </p>
     </div>
   )
 }
@@ -175,7 +183,7 @@ function Tile({
   hint: string
   sticker?: string
   to?: '/assets' | '/issues'
-  search?: Record<string, string>
+  search?: Record<string, string | boolean>
 }) {
   const body = (
     <>
@@ -207,7 +215,7 @@ function NeedsAttention({ expiring }: { expiring: { id: string; assetTag: string
   const issues = useQuery({
     queryKey: ['issues', 'open'],
     queryFn: () => api.issues.list({ status: 'Open', limit: 20 }),
-    select: (r) => [...r.data].sort((x, y) => PRIORITY_RANK[x.priority] - PRIORITY_RANK[y.priority]).slice(0, 5),
+    select: (r) => [...(r.data ?? [])].sort((x, y) => PRIORITY_RANK[x.priority] - PRIORITY_RANK[y.priority]).slice(0, 5),
   })
 
   const overdue = dedupe(schedules.data?.data.overdueSchedule ?? []).slice(0, 5)
@@ -235,6 +243,34 @@ function NeedsAttention({ expiring }: { expiring: { id: string; assetTag: string
           {issues.data?.map((i) => (
             <Item key={`i-${i.id}`} icon={<TriangleAlert size={17} />} assetId={i.assetId} tag={i.asset?.assetTag} title={i.title}>
               <PriorityChip value={i.priority} />
+            </Item>
+          ))}
+        </ul>
+      )}
+    </Section>
+  )
+}
+
+/** Next maintenance due in the coming days (schedule statistics `upcomingSchedule`, DASH-1). */
+function Upcoming() {
+  const { t } = useTranslation()
+  const q = useQuery({ queryKey: ['stats', 'schedules'], queryFn: () => api.schedules.statistics() })
+  const rows = dedupe(q.data?.data.upcomingSchedule ?? []).slice(0, 6)
+  return (
+    <Section title={t('dashboard.upcoming')} more={rows.length > 0 ? '/maintenance' : undefined} moreSearch={{ view: 'upcoming' }}>
+      {q.isPending ? (
+        <Loading className="px-0" />
+      ) : q.isError ? (
+        <div className="py-4">
+          <ErrorPanel error={q.error} onRetry={() => q.refetch()} />
+        </div>
+      ) : rows.length === 0 ? (
+        <p className="py-6 text-ink-2">{t('dashboard.noUpcoming')}</p>
+      ) : (
+        <ul className="divide-y divide-rule">
+          {rows.map((s) => (
+            <Item key={s.id} icon={<CalendarClock size={17} />} assetId={s.assetId} tag={s.assetTag} title={s.title}>
+              <span>{t('dashboard.dueIn', { count: s.daysUntilDue })}</span>
             </Item>
           ))}
         </ul>
@@ -301,14 +337,14 @@ function RecentMovements() {
   )
 }
 
-function Section({ title, more, children }: { title: string; more?: '/movements'; children: ReactNode }) {
+function Section({ title, more, moreSearch, children }: { title: string; more?: '/movements' | '/maintenance'; moreSearch?: Record<string, string>; children: ReactNode }) {
   const { t } = useTranslation()
   return (
     <section>
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <h2 className="font-semibold">{title}</h2>
         {more && (
-          <Link to={more} className="text-sm text-ink-2 underline hover:text-ink">
+          <Link to={more} search={moreSearch} className="text-sm text-ink-2 underline hover:text-ink">
             {t('dashboard.viewAll')}
           </Link>
         )}

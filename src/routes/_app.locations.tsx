@@ -8,6 +8,7 @@ import type { Location } from '@/api/types'
 import { requireRole, useCan } from '@/auth'
 import { DataTable, type Column } from '@/components/DataTable'
 import { ListToolbar } from '@/components/ListToolbar'
+import { InsightsLink } from '@/components/InsightsLink'
 import { PageHeader } from '@/components/PageHeader'
 import { EditRowButton, NewButton } from '@/components/RowButtons'
 import { WithDetail } from '@/components/WithDetail'
@@ -87,7 +88,12 @@ function LocationsPage() {
 
   return (
     <>
-      <PageHeader title={t('nav.locations')} actions={canWrite && <NewButton onClick={() => setEditing('new')}>{t('locations.new')}</NewButton>} />
+      <PageHeader title={t('nav.locations')} actions={
+          <>
+            <InsightsLink resource="locations" />
+            {canWrite && <NewButton onClick={() => setEditing('new')}>{t('locations.new')}</NewButton>}
+          </>
+        } />
       {editing === 'new' && <LocationForm onClose={() => setEditing(null)} />}
       {editing && editing !== 'new' && (
         <WithDetail item={editing} queryKey="locations" fetch={(id) => api.locations.get(id)} onClose={() => setEditing(null)}>

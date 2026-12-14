@@ -8,6 +8,7 @@ import type { Category } from '@/api/types'
 import { requireRole, useCan } from '@/auth'
 import { DataTable, type Column } from '@/components/DataTable'
 import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
+import { InsightsLink } from '@/components/InsightsLink'
 import { PageHeader } from '@/components/PageHeader'
 import { EditRowButton, NewButton } from '@/components/RowButtons'
 import { WithDetail } from '@/components/WithDetail'
@@ -104,7 +105,12 @@ function CategoriesPage() {
 
   return (
     <>
-      <PageHeader title={t('nav.categories')} actions={canWrite && <NewButton onClick={() => setEditing('new')}>{t('categoryForm.new')}</NewButton>} />
+      <PageHeader title={t('nav.categories')} actions={
+          <>
+            <InsightsLink resource="categories" />
+            {canWrite && <NewButton onClick={() => setEditing('new')}>{t('categoryForm.new')}</NewButton>}
+          </>
+        } />
       {editing === 'new' && <CategoryForm onClose={() => setEditing(null)} />}
       {editing && editing !== 'new' && (
         <WithDetail item={editing} queryKey="categories" fetch={(id) => api.categories.get(id)} onClose={() => setEditing(null)}>

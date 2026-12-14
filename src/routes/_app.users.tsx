@@ -13,6 +13,7 @@ import { ActiveChip, RoleChip } from '@/components/Chip'
 import { DataTable, type Column } from '@/components/DataTable'
 import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { ExportMenu } from '@/components/ExportMenu'
+import { InsightsLink } from '@/components/InsightsLink'
 import { PageHeader } from '@/components/PageHeader'
 import { EditRowButton, NewButton } from '@/components/RowButtons'
 import { ResetPasswordDialog } from '@/features/users/ResetPasswordDialog'
@@ -108,6 +109,7 @@ function UsersPage() {
         title={t('nav.users')}
         actions={
           <>
+          <InsightsLink resource="users" />
           {canWrite && <NewButton onClick={() => setEditing('new')}>{t('userForm.new')}</NewButton>}
           {can('users.export') && (
             <ExportMenu

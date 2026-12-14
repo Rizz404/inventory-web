@@ -11,6 +11,7 @@ import { ResultChip, ScheduleStateChip } from '@/components/Chip'
 import { DataTable, type Column } from '@/components/DataTable'
 import { DateRange, FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { ExportMenu } from '@/components/ExportMenu'
+import { InsightsLink } from '@/components/InsightsLink'
 import { PageHeader } from '@/components/PageHeader'
 import { EditRowButton, NewButton } from '@/components/RowButtons'
 import { WithDetail } from '@/components/WithDetail'
@@ -77,7 +78,7 @@ function MaintenancePage() {
 
   return (
     <>
-      <PageHeader title={t('nav.maintenance')} />
+      <PageHeader title={t('nav.maintenance')} actions={<InsightsLink resource="maintenance" />} />
       <Tabs
         id="maintenance-tabs"
         label={t('nav.maintenance')}

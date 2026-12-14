@@ -11,6 +11,7 @@ import { ScanResultChip } from '@/components/Chip'
 import { DataTable, type Column } from '@/components/DataTable'
 import { DateRange, FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { ExportMenu } from '@/components/ExportMenu'
+import { InsightsLink } from '@/components/InsightsLink'
 import { PageHeader } from '@/components/PageHeader'
 import { Empty } from '@/components/QueryState'
 import { formatDateTime } from '@/format'
@@ -116,7 +117,9 @@ function ScanLogsPage() {
       <PageHeader
         title={t('nav.scanLogs')}
         actions={
-          can('scanLogs.export') && (
+          <>
+          <InsightsLink resource="scan-logs" />
+          {can('scanLogs.export') && (
             <ExportMenu
               prefix="scan_logs"
               run={(format) =>
@@ -133,7 +136,8 @@ function ScanLogsPage() {
                 )
               }
             />
-          )
+          )}
+          </>
         }
       />
       <ListToolbar
