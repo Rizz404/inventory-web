@@ -407,6 +407,20 @@ const ja: Messages = {
     translations: '名前と説明',
     unsaved: '保存していない変更は失われます。',
   },
+  issueForm: {
+    title: '不具合を報告',
+    submit: '報告を送信',
+    typeHint: '例：ハードウェア、ソフトウェア、破損',
+    details: 'どんな問題ですか？',
+    summary: '概要',
+    open: '不具合を報告',
+  },
+  triage: {
+    title: '対応',
+    save: '報告を更新',
+    notesHint: '現在使用中の言語で入力します。ほかの言語は自動で補完されます。',
+    resolverNote: 'ステータスを解決済みにすると、あなたが解決者として本日の日付で記録されます。',
+  },
   movement: { from: '移動元', to: '移動先', notSet: '未設定', by: '{{name}} が移動' },
   pagination: {
     label: 'ページ送り',

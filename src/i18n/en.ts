@@ -404,6 +404,20 @@ const en = {
     translations: 'Name and description',
     unsaved: 'Unsaved changes will be lost.',
   },
+  issueForm: {
+    title: 'Report a problem',
+    submit: 'Send report',
+    typeHint: 'For example Hardware, Software or Damage.',
+    details: 'What is wrong?',
+    summary: 'Short summary',
+    open: 'Report a problem',
+  },
+  triage: {
+    title: 'Triage',
+    save: 'Update report',
+    notesHint: 'Written in the language you are using now; other languages are filled in automatically.',
+    resolverNote: 'Setting the status to Resolved records you as the resolver with today’s date.',
+  },
   movement: { from: 'From', to: 'To', notSet: 'Not set', by: 'Moved by {{name}}' },
   pagination: {
     label: 'Pagination',

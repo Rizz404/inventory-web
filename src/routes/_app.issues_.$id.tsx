@@ -5,9 +5,10 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/api/resources'
 import type { IssueReport } from '@/api/types'
-import { requireRole } from '@/auth'
+import { requireRole, useCan } from '@/auth'
 import { IssueStatusChip, PriorityChip } from '@/components/Chip'
 import { ErrorPanel, Loading } from '@/components/QueryState'
+import { TriagePanel } from '@/features/issues/TriagePanel'
 import { formatDate } from '@/format'
 
 export const Route = createFileRoute('/_app/issues_/$id')({
@@ -18,6 +19,7 @@ export const Route = createFileRoute('/_app/issues_/$id')({
 function IssueDetail() {
   const { id } = Route.useParams()
   const { t } = useTranslation()
+  const can = useCan()
   const q = useQuery({ queryKey: ['issues', 'detail', id], queryFn: () => api.issues.get(id) })
 
   return (
@@ -26,7 +28,7 @@ function IssueDetail() {
         <ArrowLeft size={15} aria-hidden />
         {t('issue.back')}
       </Link>
-      {q.isPending ? <Loading /> : q.isError ? <ErrorPanel error={q.error} onRetry={() => q.refetch()} /> : <IssueBody issue={q.data.data} />}
+      {q.isPending ? <Loading /> : q.isError ? <ErrorPanel error={q.error} onRetry={() => q.refetch()} /> : <IssueBody issue={q.data.data} aside={can('issues.triage') && <TriagePanel issue={q.data.data} />} />}
     </>
   )
 }

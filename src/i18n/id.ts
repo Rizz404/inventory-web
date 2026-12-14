@@ -406,6 +406,20 @@ const id: Messages = {
     translations: 'Nama dan deskripsi',
     unsaved: 'Perubahan yang belum disimpan akan hilang.',
   },
+  issueForm: {
+    title: 'Laporkan masalah',
+    submit: 'Kirim laporan',
+    typeHint: 'Misalnya Perangkat keras, Perangkat lunak, atau Kerusakan.',
+    details: 'Apa masalahnya?',
+    summary: 'Ringkasan singkat',
+    open: 'Laporkan masalah',
+  },
+  triage: {
+    title: 'Tindak lanjut',
+    save: 'Perbarui laporan',
+    notesHint: 'Ditulis dalam bahasa yang sedang Anda pakai; bahasa lain diisi otomatis.',
+    resolverNote: 'Mengubah status menjadi Selesai mencatat Anda sebagai penyelesai dengan tanggal hari ini.',
+  },
   movement: { from: 'Dari', to: 'Ke', notSet: 'Belum diatur', by: 'Dipindahkan oleh {{name}}' },
   pagination: {
     label: 'Navigasi halaman',
