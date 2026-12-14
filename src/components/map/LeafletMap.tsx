@@ -98,7 +98,7 @@ export default function LeafletMap({
   return (
     <div
       ref={el}
-      role="img"
+      role="group"
       aria-label={label}
       className={`relative z-0 w-full overflow-hidden rounded-md border border-rule ${onPick ? 'cursor-crosshair' : ''}`}
       style={{ height }}

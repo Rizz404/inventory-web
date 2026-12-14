@@ -268,7 +268,7 @@ export function IssueInsights() {
             <Donut
               title={t('issues.priority')}
               data={(['low', 'medium', 'high', 'critical'] as const).map((k, i) => ({ label: t(`priority.${(['Low', 'Medium', 'High', 'Critical'] as const)[i]}`), value: d.byPriority[k] }))}
-              colors={['#b9b6ac', '#8a6a48', '#b0380b', '#ff5a1f']}
+              colors={['#868379', '#8a6a48', '#b0380b', '#ff5a1f']}
             />
             <BreakdownBar title={t('issues.type')} data={Object.entries(d.byType.types ?? {}).map(([label, value]) => ({ label, value }))} />
             <TrendChart title={t('insights.reported')} data={d.creationTrends} />

@@ -4,7 +4,8 @@ import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, Too
 import { formatDate, formatNumber } from '@/format'
 
 // Waybill palette for data: ink first, then ledger, sticker, kraft and neutrals.
-const SERIES = ['#151515', '#1f6f5c', '#ff5a1f', '#8a6a48', '#6b6860', '#b9b6ac', '#cdb690', '#b0380b']
+// Every series colour keeps 3:1 against white (WCAG 1.4.11).
+const SERIES = ['#151515', '#1f6f5c', '#ff5a1f', '#8a6a48', '#6b6860', '#b0380b', '#868379', '#3d2e1e']
 const AXIS = { stroke: '#6b6860', fontSize: 12 }
 const GRID = '#dcdad3'
 

@@ -95,7 +95,7 @@ export function DateRange({
 }) {
   const { t } = useTranslation()
   return (
-    <span className="inline-flex items-center gap-1.5">
+    <span className="inline-flex max-w-full flex-wrap items-center gap-1.5">
       <input
         type="date"
         aria-label={t('table.dateFrom')}

@@ -54,7 +54,7 @@ export function ExportMenu({
   return (
     <div
       ref={ref}
-      className="relative"
+      className="sm:relative"
       onKeyDown={(e) => {
         if (e.key === 'Escape' && open) {
           setOpen(false)
@@ -71,7 +71,7 @@ export function ExportMenu({
         <ChevronDown size={14} aria-hidden />
       </button>
       {open && (
-        <div id={`${id}-menu`} className="absolute right-0 z-20 mt-1 w-64 rounded-md border border-rule bg-label p-2 shadow-[var(--shadow-label)]">
+        <div id={`${id}-menu`} className="z-20 mt-1 rounded-md border border-rule bg-label p-2 shadow-[var(--shadow-label)] max-sm:fixed max-sm:inset-x-4 sm:absolute sm:right-0 sm:w-64">
           <p className="px-2 pb-2 text-xs text-ink-2">{t('export.hint')}</p>
           <button type="button" className="btn btn-ghost w-full justify-start" disabled={!!busy} onClick={() => go('pdf')}>
             {t('export.pdf')}
@@ -88,7 +88,7 @@ export function ExportMenu({
         </div>
       )}
       {error && (
-        <p role="alert" className="absolute right-0 z-20 mt-1 w-64 rounded-md bg-danger-tint px-3 py-2 text-sm text-danger">
+        <p role="alert" className="z-20 mt-1 rounded-md bg-danger-tint px-3 py-2 text-sm text-danger max-sm:fixed max-sm:inset-x-4 sm:absolute sm:right-0 sm:w-64">
           {error}
         </p>
       )}

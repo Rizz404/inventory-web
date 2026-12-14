@@ -25,6 +25,7 @@ const ja: Messages = {
     more: 'その他',
   },
   shell: {
+    menu: 'メニュー',
     skip: 'コンテンツへ移動',
     primaryNav: 'メインナビゲーション',
     tabs: 'クイックナビゲーション',
@@ -435,6 +436,8 @@ const ja: Messages = {
     notFound: 'タグ {{tag}} の資産はありません。',
   },
   form: {
+    matches_one: '{{count}}件',
+    matches_other: '{{count}}件',
     noAutoTranslate: 'メモは入力した言語でのみ保存されます。',
     autoTranslate: '必須は{{lang}}のみです。空欄の言語は保存の数秒後に自動で翻訳されます。',
     searchPlaceholder: '入力して検索…',

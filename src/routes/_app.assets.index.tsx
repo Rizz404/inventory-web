@@ -208,7 +208,7 @@ function LabelSheetButton({ search, filters }: { search: AssetSearch; filters: A
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   return (
-    <span className="relative">
+    <span className="sm:relative">
       <button
         type="button"
         className="btn"
@@ -231,7 +231,7 @@ function LabelSheetButton({ search, filters }: { search: AssetSearch; filters: A
         {t('export.labels')}
       </button>
       {error && (
-        <span role="alert" className="absolute right-0 z-20 mt-1 block w-64 rounded-md bg-danger-tint px-3 py-2 text-sm text-danger">
+        <span role="alert" className="z-20 mt-1 block rounded-md bg-danger-tint px-3 py-2 text-sm text-danger max-sm:fixed max-sm:inset-x-4 sm:absolute sm:right-0 sm:w-64">
           {error}
         </span>
       )}

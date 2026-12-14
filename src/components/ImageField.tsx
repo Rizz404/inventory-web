@@ -52,7 +52,6 @@ export function ImageField({
               type="file"
               accept="image/*"
               className="sr-only"
-              aria-labelledby={`${id}-label`}
               aria-describedby={`${id}-hint`}
               onChange={(e) => {
                 const file = e.target.files?.[0]

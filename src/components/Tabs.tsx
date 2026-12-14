@@ -27,7 +27,7 @@ export function Tabs<T extends string>({
   const move = (delta: number) => go((index + delta + options.length) % options.length)
 
   return (
-    <div role="tablist" aria-label={label} className="mb-4 inline-flex rounded-md border border-rule-strong bg-label p-0.5">
+    <div role="tablist" aria-label={label} className="mb-4 inline-flex max-w-full overflow-x-auto rounded-md border border-rule-strong bg-label p-0.5">
       {options.map((o, i) => {
         const selected = o.value === value
         return (

@@ -209,6 +209,9 @@ export function EntityPicker({
           <ChevronsUpDown size={14} className="pointer-events-none mr-1.5 text-ink-3" aria-hidden />
         </span>
       </div>
+      <span role="status" className="sr-only">
+        {open && !results.isPending ? (items.length ? t('form.matches', { count: items.length }) : t('form.noMatches')) : ''}
+      </span>
       {open && (
         <ul
           id={`${id}-list`}

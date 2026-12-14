@@ -192,7 +192,7 @@ function ScanPage() {
         </div>
 
         <div className="space-y-6">
-          <div aria-live="polite">{lookup && <ScanResultCard key={`${lookup.tag}-${lookup.result}-${session.length}`} lookup={lookup} />}</div>
+          <div>{lookup && <ScanResultCard key={`${lookup.tag}-${lookup.result}-${session.length}`} lookup={lookup} />}</div>
 
           <section aria-labelledby="session" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">

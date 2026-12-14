@@ -24,6 +24,7 @@ const id: Messages = {
     more: 'Lainnya',
   },
   shell: {
+    menu: 'Menu',
     skip: 'Lewati ke konten',
     primaryNav: 'Navigasi utama',
     tabs: 'Navigasi cepat',
@@ -434,6 +435,8 @@ const id: Messages = {
     notFound: 'Tidak ada aset dengan tag {{tag}}.',
   },
   form: {
+    matches_one: '{{count}} hasil',
+    matches_other: '{{count}} hasil',
     noAutoTranslate: 'Catatan hanya disimpan dalam bahasa yang Anda isi.',
     autoTranslate: 'Hanya {{lang}} yang wajib. Bahasa yang dikosongkan diterjemahkan otomatis beberapa detik setelah disimpan.',
     searchPlaceholder: 'Ketik untuk mencari…',

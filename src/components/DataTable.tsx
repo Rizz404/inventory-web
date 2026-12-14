@@ -185,18 +185,21 @@ export function BulkBar({ count, onClear, children }: { count: number; onClear: 
       {count > 0 ? t('table.selected', { count }) : ''}
     </span>
   )
-  if (count === 0) return live
   return (
     <div
       role="region"
       aria-label={t('table.bulkActions')}
-      className="sticky top-16 z-10 mb-3 flex flex-wrap items-center gap-2 rounded-md border border-ink bg-label px-3 py-2 shadow-[var(--shadow-label)]"
+      className={count === 0 ? 'contents' : 'sticky top-16 z-10 mb-3 flex flex-wrap items-center gap-2 rounded-md border border-ink bg-label px-3 py-2 shadow-[var(--shadow-label)]'}
     >
       {live}
+      {count > 0 && (
+        <>
       <button type="button" className="btn btn-ghost h-8" onClick={onClear}>
         {t('table.clearSelection')}
       </button>
       <span className="ml-auto flex flex-wrap gap-2">{children}</span>
+        </>
+      )}
     </div>
   )
 }

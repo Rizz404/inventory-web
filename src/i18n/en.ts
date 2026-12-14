@@ -22,6 +22,7 @@ const en = {
     more: 'More',
   },
   shell: {
+    menu: 'Menu',
     skip: 'Skip to content',
     primaryNav: 'Main navigation',
     tabs: 'Quick navigation',
@@ -432,6 +433,8 @@ const en = {
     notFound: 'No asset has the tag {{tag}}.',
   },
   form: {
+    matches_one: '{{count}} result',
+    matches_other: '{{count}} results',
     noAutoTranslate: 'Notes are saved only in the languages you fill in.',
     autoTranslate: 'Only {{lang}} is required. Languages you leave empty are translated automatically a few seconds after saving.',
     searchPlaceholder: 'Type to search…',
