@@ -1,14 +1,13 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { AssetCondition, AssetStatus } from '@/api/types'
+import { ASSET_STATUSES as STATUSES, CONDITIONS } from '@/api/enums'
 import { SORT } from '@/api/sort'
 import { AssetTable } from '@/components/AssetTable'
 import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { parseList, pick, type ListSearch } from '@/lib/list'
 
-const STATUSES: AssetStatus[] = ['Active', 'Maintenance', 'Disposed', 'Lost']
-const CONDITIONS: AssetCondition[] = ['Good', 'Fair', 'Poor', 'Damaged']
 
 interface AssetSearch extends ListSearch {
   status?: AssetStatus

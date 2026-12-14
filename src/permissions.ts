@@ -19,7 +19,7 @@ export const PERMISSIONS = {
   'assets.statistics': OPS,
 
   'scan.use': ALL,
-  'scanLogs.view': OPS,
+  'scanLogs.view': ADMIN,
   'scanLogs.delete': ADMIN,
   'scanLogs.export': OPS,
 
@@ -44,11 +44,11 @@ export const PERMISSIONS = {
   'notifications.manage': ADMIN,
   'notifications.statistics': OPS,
 
-  'categories.view': OPS,
+  'categories.view': ADMIN,
   'categories.write': ADMIN,
   'categories.delete': ADMIN,
 
-  'locations.view': OPS,
+  'locations.view': ADMIN,
   'locations.write': ADMIN,
   'locations.delete': ADMIN,
 

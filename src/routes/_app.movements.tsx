@@ -1,8 +1,120 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import { api } from '@/api/resources'
+import { SORT } from '@/api/sort'
 import { requireRole } from '@/auth'
-import { Pending } from '@/components/Pending'
+import { DateRange, FilterSelect, ListToolbar } from '@/components/ListToolbar'
+import { PageHeader } from '@/components/PageHeader'
+import { Pagination } from '@/components/Pagination'
+import { Empty, ErrorPanel, Skeleton } from '@/components/QueryState'
+import { Waybill } from '@/components/Waybill'
+import { day, inclusiveEnd, parseList, str, toQuery, type ListSearch } from '@/lib/list'
+import { useLocationOptions, useUserOptions } from '@/lib/options'
+
+const PAGE_SIZE = 20
+
+interface MovementSearch extends ListSearch {
+  assetId?: string
+  fromLocationId?: string
+  toLocationId?: string
+  fromUserId?: string
+  toUserId?: string
+  movedBy?: string
+  dateFrom?: string
+  dateTo?: string
+}
 
 export const Route = createFileRoute('/_app/movements')({
   beforeLoad: requireRole('movements.view'),
-  component: () => <Pending title="movements" />,
+  validateSearch: (s: Record<string, unknown>): MovementSearch => ({
+    ...parseList(s, SORT.movements),
+    assetId: str(s.assetId),
+    fromLocationId: str(s.fromLocationId),
+    toLocationId: str(s.toLocationId),
+    fromUserId: str(s.fromUserId),
+    toUserId: str(s.toUserId),
+    movedBy: str(s.movedBy),
+    dateFrom: day(s.dateFrom),
+    dateTo: day(s.dateTo),
+  }),
+  component: MovementsPage,
 })
+
+function MovementsPage() {
+  const { t } = useTranslation()
+  const s = Route.useSearch()
+  const navigate = useNavigate({ from: Route.fullPath })
+  const set = (patch: Partial<MovementSearch>) => navigate({ search: (prev) => ({ ...prev, page: undefined, ...patch }) })
+  const locations = useLocationOptions()
+  const users = useUserOptions()
+
+  const query = {
+    ...toQuery({ ...s, sortBy: s.sortBy ?? 'movementDate', sortOrder: s.sortOrder ?? 'desc' }, PAGE_SIZE),
+    assetId: s.assetId,
+    fromLocationId: s.fromLocationId,
+    toLocationId: s.toLocationId,
+    fromUserId: s.fromUserId,
+    toUserId: s.toUserId,
+    movedBy: s.movedBy,
+    dateFrom: s.dateFrom,
+    dateTo: inclusiveEnd(s.dateTo),
+  }
+  const q = useQuery({
+    queryKey: ['movements', 'list', query],
+    queryFn: () => api.movements.list(query),
+    placeholderData: keepPreviousData,
+  })
+
+  const filtered = !!(s.search || s.assetId || s.fromLocationId || s.toLocationId || s.fromUserId || s.toUserId || s.movedBy || s.dateFrom || s.dateTo)
+
+  return (
+    <>
+      <PageHeader title={t('nav.movements')} />
+      <ListToolbar
+        search={s.search}
+        onSearch={(search) => set({ search })}
+        placeholder={t('movements.search')}
+        filtered={filtered}
+        onClear={() => navigate({ search: {} })}
+      >
+        <FilterSelect label={t('movements.fromLocation')} anyLabel={t('movements.fromLocation')} value={s.fromLocationId} options={locations} onChange={(fromLocationId) => set({ fromLocationId })} />
+        <FilterSelect label={t('movements.toLocation')} anyLabel={t('movements.toLocation')} value={s.toLocationId} options={locations} onChange={(toLocationId) => set({ toLocationId })} />
+        <FilterSelect label={t('movements.toUser')} anyLabel={t('movements.toUser')} value={s.toUserId} options={users} onChange={(toUserId) => set({ toUserId })} />
+        <FilterSelect label={t('movements.movedBy')} anyLabel={t('movements.movedBy')} value={s.movedBy} options={users} onChange={(movedBy) => set({ movedBy })} />
+        <DateRange from={s.dateFrom} to={s.dateTo} onChange={({ from, to }) => set({ dateFrom: from, dateTo: to })} />
+      </ListToolbar>
+
+      {q.isPending ? (
+        <Skeleton />
+      ) : q.isError ? (
+        <ErrorPanel error={q.error} onRetry={() => q.refetch()} />
+      ) : (
+        <div className={`space-y-3 transition-opacity ${q.isPlaceholderData ? 'opacity-60' : ''}`}>
+          <div className="panel px-4">
+            {!q.data.data?.length ? (
+              <Empty title={t('movements.empty')} />
+            ) : (
+              <ul className="divide-y divide-rule" aria-label={t('nav.movements')}>
+                {q.data.data.map((m) => (
+                  <Waybill
+                    key={m.id}
+                    assetId={m.assetId}
+                    tag={m.asset?.assetTag}
+                    name={m.asset?.assetName}
+                    from={{ location: m.fromLocation?.locationName, person: m.fromUser?.fullName }}
+                    to={{ location: m.toLocation?.locationName, person: m.toUser?.fullName }}
+                    date={m.movementDate}
+                    by={m.movedBy?.fullName}
+                    notes={m.notes}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
+          <Pagination info={q.data.pagination} onPage={(page) => navigate({ search: (prev) => ({ ...prev, page: page > 1 ? page : undefined }) })} />
+        </div>
+      )}
+    </>
+  )
+}

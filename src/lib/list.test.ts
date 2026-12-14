@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bool, chunk, compact, day, parseList, toQuery } from './list'
+import { bool, chunk, compact, day, inclusiveEnd, parseList, toQuery } from './list'
 
 describe('parseList', () => {
   it('keeps only whitelisted sort fields', () => {
@@ -27,6 +27,12 @@ describe('helpers', () => {
     expect(bool('yes')).toBeUndefined()
     expect(day('2026-12-14')).toBe('2026-12-14')
     expect(day('14/12/2026')).toBeUndefined()
+  })
+
+  it('makes end dates inclusive across month boundaries', () => {
+    expect(inclusiveEnd('2026-12-31')).toBe('2027-01-01')
+    expect(inclusiveEnd('2024-02-28')).toBe('2024-02-29')
+    expect(inclusiveEnd(undefined)).toBeUndefined()
   })
 
   it('compacts and chunks', () => {

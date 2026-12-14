@@ -45,6 +45,24 @@ export function toQuery(s: ListSearch, pageSize: number): ListParams {
   }
 }
 
+/**
+ * Inclusive end date for endpoints that compare `<= dateTo 00:00` (scan logs, issues, movements):
+ * send the following day so the chosen day is included.
+ */
+export function inclusiveEnd(d: string | undefined) {
+  if (!d) return undefined
+  const next = new Date(`${d}T00:00:00Z`)
+  next.setUTCDate(next.getUTCDate() + 1)
+  return next.toISOString().slice(0, 10)
+}
+
+/** Today in local time as YYYY-MM-DD. */
+export function today(offsetDays = 0) {
+  const d = new Date()
+  d.setDate(d.getDate() + offsetDays)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 /** Drop undefined, null and empty-string values (for export filters and query keys). */
 export function compact<T extends object>(o: T): Partial<T> {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '')) as Partial<T>

@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { ROLES } from '@/api/enums'
 import { api } from '@/api/resources'
 import { SORT } from '@/api/sort'
 import type { User, UserRole } from '@/api/types'
@@ -15,7 +16,6 @@ import { formatDate } from '@/format'
 import { bool, parseList, pick, str, toQuery, type ListSearch } from '@/lib/list'
 
 const PAGE_SIZE = 20
-const ROLES: UserRole[] = ['Admin', 'Staff', 'Employee']
 
 interface UserSearch extends ListSearch {
   role?: UserRole
