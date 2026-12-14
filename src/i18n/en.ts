@@ -532,13 +532,14 @@ const en = {
     pickUser: 'Another user',
   },
   assetForm: {
+    categoryChanged: 'A new category needs a new tag. Use Suggest to get the next one; a new Data Matrix is generated for it.',
+    newTagNeeded: 'Choose a new tag for the new category.',
     new: 'New asset',
     edit: 'Edit {{tag}}',
     name: 'Asset name',
     suggest: 'Suggest',
     suggestHint: 'Next free tag for the chosen category',
     pickCategoryFirst: 'Choose a category first.',
-    categoryLocked: 'Changing the category needs a new tag and Data Matrix label; that arrives with label printing.',
     moveHint: 'Changing location or holder here does not create a movement record. Use “Move” to keep history.',
     purchase: 'Purchase and warranty',
     warrantyAfter: 'Cannot end before the purchase date.',
@@ -662,6 +663,9 @@ const en = {
     noScans: 'No scans with GPS yet. Scans log a position when the browser is allowed to share it.',
     scansLabel_one: 'Map of {{count}} scan with GPS',
     scansLabel_other: 'Map of {{count}} scans with GPS',
+  },
+  matrix: {
+    generated: 'This Data Matrix is generated in your browser and saved with the asset.',
   },
   movement: { from: 'From', to: 'To', notSet: 'Not set', by: 'Moved by {{name}}' },
   pagination: {

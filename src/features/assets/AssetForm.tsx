@@ -1,28 +1,31 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Sparkles } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { ASSET_STATUSES, CONDITIONS } from '@/api/enums'
+import { ApiError, toFormData } from '@/api/client'
 import { api } from '@/api/resources'
 import type { Asset } from '@/api/types'
 import { EntityPicker } from '@/components/EntityPicker'
 import { Field } from '@/components/Field'
 import { FormDialog } from '@/components/FormDialog'
 import { UniqueHint } from '@/components/UniqueHint'
+import { dataMatrixFile } from '@/lib/datamatrix'
 import { useErrorMessage } from '@/lib/errors'
 import { applyServerErrors, fieldError } from '@/lib/formErrors'
 import { useInvalidate } from '@/lib/mutations'
 import { useUniqueCheck } from '@/lib/useUniqueCheck'
+import { DataMatrixPreview } from './DataMatrixPreview'
 import { ASSET_FIELD_MAP, assetSchema, type AssetInput, type AssetOutput } from './schema'
 
 const FIELDS = ['assetTag', 'assetName', 'categoryId', 'brand', 'model', 'serialNumber', 'purchaseDate', 'purchasePrice', 'vendorName', 'warrantyEnd', 'locationId', 'assignedTo']
 
 /**
- * Create or edit an asset (AST-2). The backend requires a new tag and a new Data Matrix image when
- * the category changes, so the category is locked on edit until client-side Data Matrix encoding
- * ships (Session 3).
+ * Create or edit an asset (AST-2). A Data Matrix PNG is encoded in the browser and uploaded with the
+ * asset whenever the tag is new or changes; the backend requires a new tag and image when the
+ * category changes.
  */
 /**
  * generate-tag only looks at the chosen category's own tags, but tags are unique across all
@@ -39,15 +42,9 @@ async function firstFreeTag(code: string, start: number) {
 export function AssetForm({
   asset,
   onClose,
-  matrixSlot,
-  buildBody,
 }: {
   asset?: Asset
   onClose: () => void
-  /** Optional Data Matrix preview/controls rendered under the tag (Session 3). */
-  matrixSlot?: (values: { assetTag: string; categoryId: string }) => ReactNode
-  /** Override the request body (e.g. multipart with a generated Data Matrix image). */
-  buildBody?: (values: AssetOutput, payload: Record<string, unknown>) => Promise<Record<string, unknown> | FormData>
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -78,7 +75,8 @@ export function AssetForm({
   const [tag, serial, categoryId] = useWatch({ control: form.control, name: ['assetTag', 'serialNumber', 'categoryId'] })
   const tagCheck = useUniqueCheck('assetTag', tag, (v) => api.assets.tagExists(v), asset?.assetTag)
   const serialCheck = useUniqueCheck('serial', serial, (v) => api.assets.serialExists(v), asset?.serialNumber)
-  const categoryLocked = !!asset && !buildBody
+  const categoryChanged = !!asset && !!categoryId && categoryId !== asset.categoryId
+  const tagChanged = !asset || tag.trim().toUpperCase() !== asset.assetTag
 
   async function suggestTag() {
     if (!categoryId) return form.setError('categoryId', { type: 'manual', message: t('assetForm.pickCategoryFirst') })
@@ -90,6 +88,23 @@ export function AssetForm({
       setError(message(e))
     } finally {
       setSuggesting(false)
+    }
+  }
+
+  /**
+   * Send the asset, with a freshly encoded Data Matrix when the tag is new or changed. Without
+   * Cloudinary on the server the image upload fails; a new asset is then saved without an image.
+   */
+  async function save(payload: Record<string, unknown>, matrixTag: string | null) {
+    const send = (body: Record<string, unknown> | FormData) =>
+      asset ? api.assets.update(asset.id, body as Parameters<typeof api.assets.update>[1]) : api.assets.create(body as Parameters<typeof api.assets.create>[0])
+    if (!matrixTag) return send(payload)
+    const file = await dataMatrixFile(matrixTag)
+    try {
+      return await send(toFormData(payload, { dataMatrixImage: file }))
+    } catch (e) {
+      if (!asset && e instanceof ApiError && e.status === 400 && /cloudinary/i.test(e.message)) return send(payload)
+      throw e
     }
   }
 
@@ -116,10 +131,11 @@ export function AssetForm({
       if (v.categoryId === asset.categoryId) delete payload.categoryId
     }
     try {
-      const body = buildBody ? await buildBody(v, payload) : payload
-      const res = asset
-        ? await api.assets.update(asset.id, body as Parameters<typeof api.assets.update>[1])
-        : await api.assets.create(body as Parameters<typeof api.assets.create>[0])
+      if (categoryChanged && v.assetTag === asset!.assetTag) {
+        return form.setError('assetTag', { type: 'manual', message: t('assetForm.newTagNeeded') })
+      }
+      if (categoryChanged) payload.assetTag = v.assetTag
+      const res = await save(payload, tagChanged ? v.assetTag : null)
       await invalidate('assets')
       onClose()
       if (!asset) await navigate({ to: '/assets/$id', params: { id: res.data.id } })
@@ -140,8 +156,7 @@ export function AssetForm({
               kind="category"
               label={t('assets.category')}
               required
-              disabled={categoryLocked}
-              hint={categoryLocked ? t('assetForm.categoryLocked') : undefined}
+              hint={categoryChanged ? t('assetForm.categoryChanged') : undefined}
               value={field.value || undefined}
               onChange={(v) => field.onChange(v ?? '')}
               error={fieldError(errors.categoryId, t('validation.required'))}
@@ -175,7 +190,7 @@ export function AssetForm({
           <UniqueHint {...tagCheck} />
         </div>
       </div>
-      {matrixSlot?.({ assetTag: tag, categoryId })}
+      {tag.trim() && tagChanged && <DataMatrixPreview tag={tag.trim().toUpperCase()} />}
 
       <Field label={`${t('assetForm.name')} *`} error={errors.assetName && t('validation.required')}>
         <input className="field" maxLength={200} {...form.register('assetName')} />

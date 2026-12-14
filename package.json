@@ -14,6 +14,7 @@
     "@hookform/resolvers": "^7.0.13",
     "@tanstack/react-query": "^5.108.7",
     "@tanstack/react-router": "^1.171.0",
+    "bwip-js": "^4.11.4",
     "i18next": "^27.2.11",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.89.0",

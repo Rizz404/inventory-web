@@ -535,13 +535,14 @@ const ja: Messages = {
     pickUser: 'ほかのユーザー',
   },
   assetForm: {
+    categoryChanged: 'カテゴリを変えるには新しいタグが必要です。「提案」で次のタグを取得すると、新しいData Matrixが生成されます。',
+    newTagNeeded: '新しいカテゴリ用の新しいタグを選んでください。',
     new: '新しい資産',
     edit: '{{tag}} を編集',
     name: '資産名',
     suggest: '提案',
     suggestHint: '選択したカテゴリの次の空きタグ',
     pickCategoryFirst: '先にカテゴリを選んでください。',
-    categoryLocked: 'カテゴリを変更するには新しいタグとData Matrixラベルが必要です。ラベル印刷機能とあわせて対応します。',
     moveHint: 'ここで場所や保有者を変えても移動記録は作成されません。履歴を残すには「移動」を使ってください。',
     purchase: '購入と保証',
     warrantyAfter: '購入日より前には終了できません。',
@@ -665,6 +666,9 @@ const ja: Messages = {
     noScans: 'GPS付きのスキャンはまだありません。ブラウザで位置情報を許可すると記録されます。',
     scansLabel_one: 'GPS付きスキャン {{count}}件の地図',
     scansLabel_other: 'GPS付きスキャン {{count}}件の地図',
+  },
+  matrix: {
+    generated: 'このData Matrixはブラウザで生成され、資産と一緒に保存されます。',
   },
   movement: { from: '移動元', to: '移動先', notSet: '未設定', by: '{{name}} が移動' },
   pagination: {
