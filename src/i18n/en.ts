@@ -476,6 +476,21 @@ const en = {
     scheduleNote: 'Saving a record does not complete or move its schedule; the daily job does that.',
     alsoComplete: 'Also mark “{{title}}” as completed',
   },
+  upload: {
+    choose: 'Choose image',
+    replace: 'Replace',
+    remove: 'Remove',
+    hint: 'JPG, PNG, WebP or similar, up to {{max}}.',
+    wrongType: 'That file is not an image.',
+    tooBig: 'The image is larger than {{max}}.',
+    empty: 'The file is empty.',
+    uploading: 'Uploading {{done}} of {{total}}…',
+  },
+  categoryForm: {
+    new: 'New category',
+    edit: 'Edit {{code}}',
+    parentHint: 'Leave empty for a top-level category.',
+  },
   movement: { from: 'From', to: 'To', notSet: 'Not set', by: 'Moved by {{name}}' },
   pagination: {
     label: 'Pagination',

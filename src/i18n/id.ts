@@ -478,6 +478,21 @@ const id: Messages = {
     scheduleNote: 'Menyimpan catatan tidak menyelesaikan atau memajukan jadwalnya; tugas harian yang melakukannya.',
     alsoComplete: 'Tandai juga “{{title}}” selesai',
   },
+  upload: {
+    choose: 'Pilih gambar',
+    replace: 'Ganti',
+    remove: 'Hapus',
+    hint: 'JPG, PNG, WebP, atau sejenisnya, maksimal {{max}}.',
+    wrongType: 'Berkas itu bukan gambar.',
+    tooBig: 'Gambar lebih besar dari {{max}}.',
+    empty: 'Berkas kosong.',
+    uploading: 'Mengunggah {{done}} dari {{total}}…',
+  },
+  categoryForm: {
+    new: 'Kategori baru',
+    edit: 'Ubah {{code}}',
+    parentHint: 'Kosongkan untuk kategori tingkat atas.',
+  },
   movement: { from: 'Dari', to: 'Ke', notSet: 'Belum diatur', by: 'Dipindahkan oleh {{name}}' },
   pagination: {
     label: 'Navigasi halaman',

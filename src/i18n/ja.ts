@@ -479,6 +479,21 @@ const ja: Messages = {
     scheduleNote: '記録を保存してもスケジュールは完了・更新されません。毎日の処理で更新されます。',
     alsoComplete: '「{{title}}」も完了にする',
   },
+  upload: {
+    choose: '画像を選択',
+    replace: '差し替え',
+    remove: '削除',
+    hint: 'JPG・PNG・WebPなど、{{max}}まで',
+    wrongType: '画像ファイルではありません。',
+    tooBig: '画像が{{max}}を超えています。',
+    empty: 'ファイルが空です。',
+    uploading: '{{total}}件中 {{done}}件をアップロード中…',
+  },
+  categoryForm: {
+    new: '新しいカテゴリ',
+    edit: '{{code}} を編集',
+    parentHint: '最上位カテゴリにする場合は空欄にしてください。',
+  },
   movement: { from: '移動元', to: '移動先', notSet: '未設定', by: '{{name}} が移動' },
   pagination: {
     label: 'ページ送り',

@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/api/resources'
 import { SORT } from '@/api/sort'
@@ -8,6 +9,8 @@ import { requireRole, useCan } from '@/auth'
 import { DataTable, type Column } from '@/components/DataTable'
 import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
+import { EditRowButton, NewButton } from '@/components/RowButtons'
+import { CategoryForm } from '@/features/categories/CategoryForm'
 import { Empty } from '@/components/QueryState'
 import { formatDate } from '@/format'
 import { bool, parseList, str, toQuery, type ListSearch } from '@/lib/list'
@@ -38,6 +41,8 @@ function CategoriesPage() {
   const set = (patch: Partial<CategorySearch>) => navigate({ search: (prev) => ({ ...prev, page: undefined, ...patch }) })
   const parents = useCategoryOptions({ hasParent: false })
   const can = useCan()
+  const canWrite = can('categories.write')
+  const [editing, setEditing] = useState<Category | 'new' | null>(null)
   const del = useListDelete({
     resource: 'categories',
     enabled: can('categories.delete'),
@@ -98,7 +103,8 @@ function CategoriesPage() {
 
   return (
     <>
-      <PageHeader title={t('nav.categories')} />
+      <PageHeader title={t('nav.categories')} actions={canWrite && <NewButton onClick={() => setEditing('new')}>{t('categoryForm.new')}</NewButton>} />
+      {editing && <CategoryForm category={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
       <ListToolbar
         search={s.search}
         onSearch={(search) => set({ search })}
@@ -134,7 +140,12 @@ function CategoriesPage() {
         onSort={(sort) => set(sort)}
         onPage={(page) => navigate({ search: (prev) => ({ ...prev, page: page > 1 ? page : undefined }) })}
         selection={del.selection}
-        actions={(c) => del.row(c.id, c.categoryCode)}
+        actions={(c) => (
+          <>
+            {canWrite && <EditRowButton label={t('categoryForm.edit', { code: c.categoryCode })} onClick={() => setEditing(c)} />}
+            {del.row(c.id, c.categoryCode)}
+          </>
+        )}
         empty={<Empty title={t('categories.empty')} />}
         card={(c) => (
           <span className="flex items-center gap-3">
