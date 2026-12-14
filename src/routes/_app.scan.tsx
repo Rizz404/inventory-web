@@ -1,13 +1,20 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { LoaderCircle, ScanLine } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { Camera, CameraOff, Flashlight, LoaderCircle, MapPin, ScanLine, Trash2, UploadCloud } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/api/resources'
+import type { ScanMethod } from '@/api/types'
 import { requireRole } from '@/auth'
 import { FormAlert } from '@/components/AuthLayout'
+import { ScanResultChip } from '@/components/Chip'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { PageHeader } from '@/components/PageHeader'
 import { lookUpTag, toScanEntry, type Lookup } from '@/features/scan/lookup'
+import { flushQueue, loadQueue, saveQueue, tally, type QueuedScan } from '@/features/scan/queue'
 import { ScanResultCard } from '@/features/scan/ScanResultCard'
+import { useCameraScanner } from '@/features/scan/useCameraScanner'
+import { useGeolocation } from '@/features/scan/useGeolocation'
+import { formatDateTime } from '@/format'
 import { useErrorMessage } from '@/lib/errors'
 import { useInvalidate } from '@/lib/mutations'
 
@@ -16,66 +23,253 @@ export const Route = createFileRoute('/_app/scan')({
   component: ScanPage,
 })
 
+const SESSION_KEY = 'inv.scanSession'
+const loadSession = (): QueuedScan[] => {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? '[]')
+    return Array.isArray(v) ? v : []
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Scan (SCAN-1..4): camera Data Matrix decoding with a manual tag field always available, optional
+ * GPS, and a stock-opname session. Each scan is looked up immediately; scan logs queue locally and
+ * go to the server in batches, so a weak connection loses nothing.
+ */
 function ScanPage() {
   const { t } = useTranslation()
   const message = useErrorMessage()
   const invalidate = useInvalidate()
+  const geo = useGeolocation()
   const input = useRef<HTMLInputElement>(null)
   const [tag, setTag] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [lookup, setLookup] = useState<Lookup | null>(null)
+  const [session, setSession] = useState<QueuedScan[]>(loadSession)
+  const [queue, setQueue] = useState<QueuedScan[]>(() => loadQueue())
+  const [syncing, setSyncing] = useState(false)
+  const [syncError, setSyncError] = useState<string | null>(null)
+  const [clearing, setClearing] = useState(false)
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault()
-    setBusy(true)
-    setError(null)
-    try {
-      const l = await lookUpTag(tag)
-      setLookup(l)
-      // Every lookup is logged (SCAN-2); a failed log must not hide the result.
-      api.scanLogs
-        .create(toScanEntry(l, 'MANUAL_INPUT'))
-        .then(() => invalidate('scanLogs'))
-        .catch(() => {})
-      setTag('')
-    } catch (err) {
-      setError(message(err))
-    } finally {
-      setBusy(false)
-      input.current?.focus()
-    }
-  }
+  useEffect(() => saveQueue(queue), [queue])
+  useEffect(() => sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)), [session])
+
+  const sync = useCallback(async () => {
+    if (syncing) return
+    const pending = loadQueue()
+    if (!pending.length) return
+    setSyncing(true)
+    setSyncError(null)
+    const r = await flushQueue(pending, (batch) => api.scanLogs.bulkCreate(batch))
+    // Only drop what was sent; scans queued meanwhile stay.
+    setQueue((q) => q.filter((i) => !pending.slice(0, r.sent).some((p) => p.key === i.key)))
+    if (r.error) setSyncError(message(r.error))
+    if (r.sent) await invalidate('scanLogs')
+    setSyncing(false)
+  }, [syncing, message, invalidate])
+
+  // Send queued scans every few seconds while there are any, and when the connection returns.
+  useEffect(() => {
+    if (!queue.length) return
+    const h = setTimeout(sync, 3000)
+    return () => clearTimeout(h)
+  }, [queue, sync])
+  useEffect(() => {
+    window.addEventListener('online', sync)
+    return () => window.removeEventListener('online', sync)
+  }, [sync])
+
+  const handle = useCallback(
+    async (raw: string, method: ScanMethod) => {
+      setBusy(true)
+      setError(null)
+      try {
+        const l = await lookUpTag(raw)
+        setLookup(l)
+        const item: QueuedScan = { ...toScanEntry(l, method, geo.current() ?? undefined), key: crypto.randomUUID(), at: new Date().toISOString() }
+        setQueue((q) => [...q, item])
+        setSession((s) => [item, ...s].slice(0, 500))
+      } catch (err) {
+        setError(message(err))
+      } finally {
+        setBusy(false)
+      }
+    },
+    [geo, message],
+  )
+
+  const camera = useCameraScanner(useCallback((text: string) => void handle(text, 'DATA_MATRIX'), [handle]))
+  const counts = tally(session)
 
   return (
     <>
-      <PageHeader title={t('nav.scan')}>{t('scan.manualHint')}</PageHeader>
-      <div className="grid max-w-3xl gap-6 lg:grid-cols-2">
-        <form onSubmit={submit} className="panel h-fit space-y-4 p-4">
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-medium">{t('scan.tag')}</span>
-            <input
-              ref={input}
-              className="field code h-11 text-lg uppercase"
-              value={tag}
-              onChange={(e) => setTag(e.target.value)}
-              autoFocus
-              autoCapitalize="characters"
-              autoComplete="off"
-              spellCheck={false}
-              enterKeyHint="search"
-              placeholder="LAP-00001"
-            />
-          </label>
-          {error && <FormAlert>{error}</FormAlert>}
-          <button type="submit" className="btn btn-primary h-10" disabled={busy || !tag.trim()}>
-            {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : <ScanLine size={16} aria-hidden />}
-            {t('scan.lookUp')}
-          </button>
-          <p className="text-xs text-ink-2">{t('scan.logged')}</p>
-        </form>
-        <div aria-live="polite">{lookup && <ScanResultCard key={`${lookup.tag}-${lookup.result}`} lookup={lookup} />}</div>
+      <PageHeader title={t('nav.scan')}>{t('scan.intro')}</PageHeader>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+        <div className="space-y-4">
+          <section aria-labelledby="camera" className="panel space-y-3 p-4">
+            <h2 id="camera" className="font-semibold">
+              {t('scan.camera')}
+            </h2>
+            <div className="relative aspect-square overflow-hidden rounded-md bg-ink">
+              <video ref={camera.video} className="size-full object-cover" playsInline muted aria-label={t('scan.cameraView')} />
+              {camera.state === 'scanning' ? (
+                <div aria-hidden className="pointer-events-none absolute inset-[15%] rounded-md border-2 border-sticker shadow-[0_0_0_9999px_rgb(21_21_21/0.35)]" />
+              ) : (
+                <div className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-paper">
+                  {camera.state === 'starting' ? (
+                    <LoaderCircle size={22} className="animate-spin" aria-hidden />
+                  ) : (
+                    <p>{t(`scan.cameraState.${camera.state}`)}</p>
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {camera.state === 'scanning' ? (
+                <button type="button" className="btn" onClick={camera.stop}>
+                  <CameraOff size={15} aria-hidden />
+                  {t('scan.stopCamera')}
+                </button>
+              ) : (
+                <button type="button" className="btn btn-primary" onClick={camera.start} disabled={camera.state === 'starting'}>
+                  <Camera size={15} aria-hidden />
+                  {t('scan.startCamera')}
+                </button>
+              )}
+              {camera.torch.supported && (
+                <button type="button" className="btn" aria-pressed={camera.torch.on} onClick={camera.toggleTorch}>
+                  <Flashlight size={15} aria-hidden />
+                  {t('scan.torch')}
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn"
+                aria-pressed={geo.state === 'on' || geo.state === 'asking'}
+                onClick={geo.state === 'off' || geo.state === 'denied' || geo.state === 'unavailable' ? geo.enable : geo.disable}
+              >
+                <MapPin size={15} aria-hidden />
+                {t(`scan.gps.${geo.state}`)}
+              </button>
+            </div>
+          </section>
+
+          <form
+            className="panel space-y-3 p-4"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!tag.trim()) return
+              void handle(tag, 'MANUAL_INPUT').then(() => {
+                setTag('')
+                input.current?.focus()
+              })
+            }}
+          >
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-medium">{t('scan.tag')}</span>
+              <input
+                ref={input}
+                className="field code h-11 text-lg uppercase"
+                value={tag}
+                onChange={(e) => setTag(e.target.value)}
+                autoCapitalize="characters"
+                autoComplete="off"
+                spellCheck={false}
+                enterKeyHint="search"
+                placeholder="LAP-00001"
+              />
+            </label>
+            <p className="text-xs text-ink-2">{t('scan.manualHint')}</p>
+            {error && <FormAlert>{error}</FormAlert>}
+            <button type="submit" className="btn" disabled={busy || !tag.trim()}>
+              {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : <ScanLine size={16} aria-hidden />}
+              {t('scan.lookUp')}
+            </button>
+          </form>
+        </div>
+
+        <div className="space-y-6">
+          <div aria-live="polite">{lookup && <ScanResultCard key={`${lookup.tag}-${lookup.result}-${session.length}`} lookup={lookup} />}</div>
+
+          <section aria-labelledby="session" className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="session" className="font-semibold">
+                {t('scan.session')}
+              </h2>
+              <span className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-ink-2" aria-live="polite">
+                  {syncing ? t('scan.syncing') : queue.length ? t('scan.pending', { count: queue.length }) : t('scan.synced')}
+                </span>
+                {queue.length > 0 && !syncing && (
+                  <button type="button" className="btn h-8" onClick={sync}>
+                    <UploadCloud size={15} aria-hidden />
+                    {t('scan.syncNow')}
+                  </button>
+                )}
+                {session.length > 0 && (
+                  <button type="button" className="btn btn-ghost h-8" onClick={() => setClearing(true)}>
+                    <Trash2 size={15} aria-hidden />
+                    {t('scan.newSession')}
+                  </button>
+                )}
+              </span>
+            </div>
+            {syncError && (
+              <p role="alert" className="rounded-md bg-sticker-tint px-3 py-2 text-sm text-sticker-ink">
+                {t('scan.syncFailed', { error: syncError })}
+              </p>
+            )}
+            <dl className="panel grid grid-cols-3 divide-x divide-rule text-center">
+              <div className="p-3">
+                <dt className="text-xs text-ink-2">{t('scan.scanned')}</dt>
+                <dd className="text-2xl font-semibold tabular-nums">{counts.unique}</dd>
+              </div>
+              <div className="p-3">
+                <dt className="text-xs text-ink-2">{t('scan.foundCount')}</dt>
+                <dd className="text-2xl font-semibold text-ledger tabular-nums">{counts.found}</dd>
+              </div>
+              <div className="p-3">
+                <dt className="text-xs text-ink-2">{t('scan.missingCount')}</dt>
+                <dd className={`text-2xl font-semibold tabular-nums ${counts.missing ? 'text-sticker-ink' : ''}`}>{counts.missing}</dd>
+              </div>
+            </dl>
+            {session.length === 0 ? (
+              <p className="panel p-4 text-sm text-ink-2">{t('scan.sessionEmpty')}</p>
+            ) : (
+              <ul className="panel max-h-96 divide-y divide-rule overflow-y-auto" aria-label={t('scan.session')}>
+                {session.map((s) => (
+                  <li key={s.key} className="flex items-center justify-between gap-2 px-4 py-2 text-sm">
+                    <span className="min-w-0">
+                      <span className="code block truncate font-bold">{s.scannedValue}</span>
+                      <span className="text-xs text-ink-2">
+                        {formatDateTime(s.at)} · {t(`scanMethod.${s.scanMethod}`)}
+                        {s.scanLocationLat != null && ' · GPS'}
+                      </span>
+                    </span>
+                    <ScanResultChip value={s.scanResult} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
+      {clearing && (
+        <ConfirmDialog
+          danger={false}
+          title={t('scan.newSession')}
+          body={t('scan.newSessionBody')}
+          confirmLabel={t('scan.newSession')}
+          onClose={() => setClearing(false)}
+          onConfirm={async () => {
+            setSession([])
+            setLookup(null)
+          }}
+        />
+      )}
     </>
   )
 }
