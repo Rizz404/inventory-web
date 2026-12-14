@@ -569,6 +569,18 @@ const en = {
     deleted: 'Asset deleted.',
     deleteBody: 'The asset, its photos and its Data Matrix image are deleted. Movement and maintenance history that references it may be removed too.',
   },
+  userDetail: {
+    back: 'All users',
+    activity: 'Activity',
+    assets: 'Assets held',
+    issues: 'Issues reported',
+    movements: 'Movements',
+    scans: 'Scans',
+    receivedBy: 'Moved to this person',
+    movedByUser: 'Moved by this person',
+    noIssues: 'This person has not reported any issues.',
+    noScans: 'This person has not scanned anything yet.',
+  },
   movement: { from: 'From', to: 'To', notSet: 'Not set', by: 'Moved by {{name}}' },
   pagination: {
     label: 'Pagination',

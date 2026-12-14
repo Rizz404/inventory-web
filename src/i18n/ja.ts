@@ -572,6 +572,18 @@ const ja: Messages = {
     deleted: '資産を削除しました。',
     deleteBody: '資産・写真・Data Matrix画像が削除されます。この資産を参照する移動や保守の履歴も削除される場合があります。',
   },
+  userDetail: {
+    back: 'すべてのユーザー',
+    activity: 'アクティビティ',
+    assets: '保有資産',
+    issues: '報告した不具合',
+    movements: '移動',
+    scans: 'スキャン',
+    receivedBy: 'この人への移動',
+    movedByUser: 'この人が行った移動',
+    noIssues: 'この人はまだ不具合を報告していません。',
+    noScans: 'この人はまだスキャンしていません。',
+  },
   movement: { from: '移動元', to: '移動先', notSet: '未設定', by: '{{name}} が移動' },
   pagination: {
     label: 'ページ送り',

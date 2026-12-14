@@ -571,6 +571,18 @@ const id: Messages = {
     deleted: 'Aset dihapus.',
     deleteBody: 'Aset, fotonya, dan gambar Data Matrix-nya dihapus. Riwayat perpindahan dan pemeliharaan yang merujuknya bisa ikut terhapus.',
   },
+  userDetail: {
+    back: 'Semua pengguna',
+    activity: 'Aktivitas',
+    assets: 'Aset yang dipegang',
+    issues: 'Laporan masalah',
+    movements: 'Perpindahan',
+    scans: 'Pemindaian',
+    receivedBy: 'Dipindahkan ke orang ini',
+    movedByUser: 'Dipindahkan oleh orang ini',
+    noIssues: 'Orang ini belum pernah melaporkan masalah.',
+    noScans: 'Orang ini belum pernah memindai.',
+  },
   movement: { from: 'Dari', to: 'Ke', notSet: 'Belum diatur', by: 'Dipindahkan oleh {{name}}' },
   pagination: {
     label: 'Navigasi halaman',

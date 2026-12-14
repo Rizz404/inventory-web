@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { KeyRound } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -76,7 +76,9 @@ function UsersPage() {
         <span className="flex items-center gap-3">
           <Avatar user={u} />
           <span className="min-w-0">
-            <span className="block truncate font-medium">{u.fullName}</span>
+            <Link to="/users/$id" params={{ id: u.id }} className="block truncate font-medium hover:underline">
+              {u.fullName}
+            </Link>
             <span className="block truncate text-xs text-ink-2">@{u.name}</span>
           </span>
         </span>
@@ -181,7 +183,9 @@ function UsersPage() {
           <span className="flex items-center gap-3">
             <Avatar user={u} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-medium">{u.fullName}</span>
+              <Link to="/users/$id" params={{ id: u.id }} className="block truncate font-medium hover:underline">
+                {u.fullName}
+              </Link>
               <span className="block truncate text-xs text-ink-2">{u.email}</span>
             </span>
             <RoleChip value={u.role} />
