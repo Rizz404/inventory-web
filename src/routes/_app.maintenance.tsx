@@ -13,6 +13,7 @@ import { DateRange, FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { ExportMenu } from '@/components/ExportMenu'
 import { PageHeader } from '@/components/PageHeader'
 import { EditRowButton, NewButton } from '@/components/RowButtons'
+import { RecordForm } from '@/features/maintenance/RecordForm'
 import { ScheduleForm } from '@/features/maintenance/ScheduleForm'
 import { ScheduleStateMenu } from '@/features/maintenance/ScheduleStateMenu'
 import { Empty } from '@/components/QueryState'
@@ -277,6 +278,8 @@ function Records() {
   const assets = useAssetOptions()
   const users = useUserOptions()
   const can = useCan()
+  const canWrite = can('maintenance.write')
+  const [editing, setEditing] = useState<MaintenanceRecord | 'new' | null>(null)
   const del = useListDelete({
     resource: 'records',
     enabled: can('maintenance.delete'),
@@ -337,6 +340,11 @@ function Records() {
         filtered={!!(s.search || s.assetId || s.performedByUser || s.vendorName || s.fromDate || s.toDate)}
         onClear={() => navigate({ search: { tab: 'records' } })}
       >
+        {canWrite && (
+          <span className="order-last">
+            <NewButton onClick={() => setEditing('new')}>{t('recordForm.open')}</NewButton>
+          </span>
+        )}
         {can('maintenance.export') && (
           <span className="order-last ml-auto">
             <ExportMenu
@@ -370,6 +378,7 @@ function Records() {
         />
         <DateRange from={s.fromDate} to={s.toDate} onChange={({ from, to }) => set({ fromDate: from, toDate: to })} />
       </ListToolbar>
+      {editing && <RecordForm record={editing === 'new' ? undefined : editing} assetId={s.assetId} onClose={() => setEditing(null)} />}
       {del.banner}
       {del.bar}
       <DataTable
@@ -380,7 +389,12 @@ function Records() {
         onSort={(sort) => set(sort)}
         onPage={page}
         selection={del.selection}
-        actions={(r) => del.row(r.id, r.title)}
+        actions={(r) => (
+          <>
+            {canWrite && <EditRowButton label={t('recordForm.edit')} onClick={() => setEditing(r)} />}
+            {del.row(r.id, r.title)}
+          </>
+        )}
         empty={<Empty title={t('maintenance.emptyRecords')} />}
         card={(r) => (
           <>
