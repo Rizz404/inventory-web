@@ -17,41 +17,6 @@ export const Route = createFileRoute('/_app/')({
   component: Dashboard,
 })
 
-// Statistics shapes from inventory-api domain/*Statistics*Response (only the fields used here).
-interface AssetStats {
-  total: { count: number }
-  byStatus: { active: number; maintenance: number; disposed: number; lost: number }
-  byAssignment: { assigned: number; unassigned: number }
-}
-interface IssueStats {
-  byStatus: { open: number; inProgress: number }
-  summary: { criticalUnresolvedCount: number }
-}
-interface ScheduleStats {
-  overdueSchedule: {
-    id: string
-    assetId: string
-    assetName: string
-    assetTag: string
-    title: string
-    nextScheduledDate: string
-    daysOverdue: number
-  }[]
-}
-interface MovementStats {
-  recentMovements: {
-    id: string
-    assetTag: string
-    assetName: string
-    fromLocation: string | null
-    toLocation: string | null
-    fromUser: string | null
-    toUser: string | null
-    movedBy: string
-    movementDate: string
-  }[]
-}
-
 function Dashboard() {
   const user = useUser()!
   const { t } = useTranslation()
@@ -71,8 +36,8 @@ function EmployeeView({ user }: { user: User }) {
 
 function OpsView() {
   const { t } = useTranslation()
-  const assets = useQuery({ queryKey: ['stats', 'assets'], queryFn: () => api.assets.statistics<AssetStats>() })
-  const issues = useQuery({ queryKey: ['stats', 'issues'], queryFn: () => api.issues.statistics<IssueStats>() })
+  const assets = useQuery({ queryKey: ['stats', 'assets'], queryFn: () => api.assets.statistics() })
+  const issues = useQuery({ queryKey: ['stats', 'issues'], queryFn: () => api.issues.statistics() })
   // shortcut: no warranty-expiring endpoint, so the 100 soonest warranties are filtered client-side; add a backend filter past ~100 assets.
   const warranty = useQuery({
     queryKey: ['assets', 'warranty-soon'],
@@ -165,7 +130,7 @@ function NeedsAttention({ expiring }: { expiring: { id: string; assetTag: string
   const { t } = useTranslation()
   const schedules = useQuery({
     queryKey: ['stats', 'schedules'],
-    queryFn: () => api.schedules.statistics<ScheduleStats>(),
+    queryFn: () => api.schedules.statistics(),
   })
   const issues = useQuery({
     queryKey: ['issues', 'open'],
@@ -233,7 +198,7 @@ function Item({ icon, assetId, tag, title, children }: { icon: ReactNode; assetI
 
 function RecentMovements() {
   const { t } = useTranslation()
-  const q = useQuery({ queryKey: ['stats', 'movements'], queryFn: () => api.movements.statistics<MovementStats>() })
+  const q = useQuery({ queryKey: ['stats', 'movements'], queryFn: () => api.movements.statistics() })
   const rows = q.data?.data.recentMovements ?? []
   return (
     <Section title={t('dashboard.recentMovements')} more={rows.length > 0 ? '/movements' : undefined}>

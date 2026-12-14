@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, request, session } from './client'
+import { ApiError, request, session, toFormData } from './client'
 
 const store = new Map<string, string>()
 vi.stubGlobal('localStorage', {
@@ -35,6 +35,28 @@ beforeEach(() => {
         : json(401, { status: 'error', message: 'unauthorized' })
     }),
   )
+})
+
+describe('multipart', () => {
+  it('serialises objects as JSON strings and skips empty values', () => {
+    const fd = toFormData({ categoryCode: 'LAP', translations: [{ langCode: 'en-US', categoryName: 'Laptop' }], parentId: undefined }, {
+      image: new Blob(['x'], { type: 'image/png' }),
+      none: null,
+    })
+    expect(fd.get('categoryCode')).toBe('LAP')
+    expect(JSON.parse(String(fd.get('translations')))).toEqual([{ langCode: 'en-US', categoryName: 'Laptop' }])
+    expect(fd.has('parentId')).toBe(false)
+    expect(fd.get('image')).toBeInstanceOf(Blob)
+    expect(fd.has('none')).toBe(false)
+  })
+
+  it('does not set a JSON content type for FormData bodies', async () => {
+    session.set({ accessToken: 'new', refreshToken: 'r1' })
+    await request('/categories', { method: 'POST', body: toFormData({ a: 1 }) })
+    const init = vi.mocked(fetch).mock.calls.at(-1)![1] as RequestInit
+    expect((init.headers as Record<string, string>)['Content-Type']).toBeUndefined()
+    expect(init.body).toBeInstanceOf(FormData)
+  })
 })
 
 describe('request refresh-on-401', () => {
