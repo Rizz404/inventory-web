@@ -1,6 +1,8 @@
 FROM docker.io/library/node:24-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
+# Vendored SheetJS tarball (cdn.sheetjs.com is the only source of current releases).
+COPY vendor ./vendor
 RUN npm ci
 COPY . .
 RUN npm run build
