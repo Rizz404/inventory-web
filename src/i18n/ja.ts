@@ -380,6 +380,12 @@ const ja: Messages = {
     allNotifications: 'すべての通知',
     noNotifications: '新しい通知はありません。',
   },
+  scan: {
+    tag: '資産タグ',
+    lookUp: '検索',
+    manualHint: 'ラベルのData Matrixの下に印刷されたタグを入力してください。',
+    notFound: 'タグ {{tag}} の資産はありません。',
+  },
   movement: { from: '移動元', to: '移動先', notSet: '未設定', by: '{{name}} が移動' },
   pagination: {
     label: 'ページ送り',

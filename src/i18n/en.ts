@@ -377,6 +377,12 @@ const en = {
     allNotifications: 'All notifications',
     noNotifications: 'You are all caught up.',
   },
+  scan: {
+    tag: 'Asset tag',
+    lookUp: 'Look up',
+    manualHint: 'Type the tag printed under the Data Matrix on the label.',
+    notFound: 'No asset has the tag {{tag}}.',
+  },
   movement: { from: 'From', to: 'To', notSet: 'Not set', by: 'Moved by {{name}}' },
   pagination: {
     label: 'Pagination',

@@ -379,6 +379,12 @@ const id: Messages = {
     allNotifications: 'Semua notifikasi',
     noNotifications: 'Tidak ada notifikasi baru.',
   },
+  scan: {
+    tag: 'Tag aset',
+    lookUp: 'Cari',
+    manualHint: 'Ketik tag yang tercetak di bawah Data Matrix pada label.',
+    notFound: 'Tidak ada aset dengan tag {{tag}}.',
+  },
   movement: { from: 'Dari', to: 'Ke', notSet: 'Belum diatur', by: 'Dipindahkan oleh {{name}}' },
   pagination: {
     label: 'Navigasi halaman',
