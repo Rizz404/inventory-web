@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ApiOffset } from '@/api/types'
-import type { SortOrder } from '@/lib/list'
+import { nextSort, type SortState } from '@/lib/list'
 import type { Selection } from '@/lib/selection'
 import { Pagination } from './Pagination'
 import { ErrorPanel, Skeleton } from './QueryState'
@@ -18,10 +18,7 @@ export interface Column<T> {
   className?: string
 }
 
-export interface SortState {
-  sortBy?: string
-  sortOrder?: SortOrder
-}
+export type { SortState }
 
 /**
  * Server-paginated table: whitelisted sort headers, optional row selection, offset paging, and
@@ -162,8 +159,7 @@ function SortHeader<T>({ column: c, sort, onSort }: { column: Column<T>; sort?: 
       </th>
     )
   }
-  // asc -> desc -> server default
-  const next: SortState = !active ? { sortBy: c.sort, sortOrder: 'asc' } : order === 'asc' ? { sortBy: c.sort, sortOrder: 'desc' } : {}
+  const next = nextSort(sort, c.sort)
   const Icon = !active ? ArrowUpDown : order === 'asc' ? ArrowUp : ArrowDown
   return (
     <th scope="col" className={base} aria-sort={active ? (order === 'asc' ? 'ascending' : 'descending') : undefined}>
@@ -183,16 +179,20 @@ function SortHeader<T>({ column: c, sort, onSort }: { column: Column<T>; sort?: 
 /** Sticky bar shown while rows are selected; actions go in `children`. */
 export function BulkBar({ count, onClear, children }: { count: number; onClear: () => void; children: ReactNode }) {
   const { t } = useTranslation()
-  if (count === 0) return null
+  // The live region stays mounted so the first selection is announced too.
+  const live = (
+    <span role="status" aria-live="polite" className={count === 0 ? 'sr-only' : 'text-sm font-medium tabular-nums'}>
+      {count > 0 ? t('table.selected', { count }) : ''}
+    </span>
+  )
+  if (count === 0) return live
   return (
     <div
       role="region"
       aria-label={t('table.bulkActions')}
       className="sticky top-16 z-10 mb-3 flex flex-wrap items-center gap-2 rounded-md border border-ink bg-label px-3 py-2 shadow-[var(--shadow-label)]"
     >
-      <span className="text-sm font-medium tabular-nums" aria-live="polite">
-        {t('table.selected', { count })}
-      </span>
+      {live}
       <button type="button" className="btn btn-ghost h-8" onClick={onClear}>
         {t('table.clearSelection')}
       </button>

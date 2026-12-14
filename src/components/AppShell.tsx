@@ -68,7 +68,7 @@ export function AppShell({ user }: { user: User }) {
 
       <div className="flex min-w-0 flex-col">
         <TopBar onMenu={() => setDrawer(true)} />
-        <main id="main" className="flex-1 px-4 pt-5 pb-28 sm:px-6 lg:px-8 lg:pb-10">
+        <main id="main" tabIndex={-1} className="flex-1 outline-none px-4 pt-5 pb-28 sm:px-6 lg:px-8 lg:pb-10">
           <Outlet />
         </main>
       </div>

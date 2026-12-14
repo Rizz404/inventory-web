@@ -24,7 +24,8 @@ function ScanPage() {
 
   async function lookUp(e: React.FormEvent) {
     e.preventDefault()
-    const value = tag.trim()
+    // Generated tags are uppercase and the API lookup is case-sensitive.
+    const value = tag.trim().toUpperCase()
     if (!value) return
     setBusy(true)
     setError(null)

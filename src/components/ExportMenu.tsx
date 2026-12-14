@@ -24,6 +24,7 @@ export function ExportMenu({
   const message = useErrorMessage()
   const id = useId()
   const ref = useRef<HTMLDivElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState<ExportFormat | null>(null)
   const [withMatrix, setWithMatrix] = useState(false)
@@ -55,10 +56,16 @@ export function ExportMenu({
       ref={ref}
       className="relative"
       onKeyDown={(e) => {
-        if (e.key === 'Escape') setOpen(false)
+        if (e.key === 'Escape' && open) {
+          setOpen(false)
+          toggle.current?.focus()
+        }
+      }}
+      onBlur={(e) => {
+        if (!ref.current?.contains(e.relatedTarget as Node | null)) setOpen(false)
       }}
     >
-      <button type="button" className="btn" aria-expanded={open} aria-controls={`${id}-menu`} onClick={() => setOpen((o) => !o)}>
+      <button ref={toggle} type="button" className="btn" aria-expanded={open} aria-controls={`${id}-menu`} onClick={() => setOpen((o) => !o)}>
         {busy ? <LoaderCircle size={15} className="animate-spin" aria-hidden /> : <Download size={15} aria-hidden />}
         {t('export.button')}
         <ChevronDown size={14} aria-hidden />

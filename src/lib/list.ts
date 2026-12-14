@@ -2,6 +2,20 @@ import type { ExportFormat, ListParams } from '@/api/types'
 
 export type SortOrder = 'asc' | 'desc'
 
+export interface SortState {
+  sortBy?: string
+  sortOrder?: SortOrder
+}
+
+/**
+ * Header click cycle: asc -> desc -> server default. The reset returns explicit `undefined` keys
+ * so `{ ...prev, ...next }` URL merges actually drop the old sort.
+ */
+export function nextSort(current: SortState | undefined, field: string): SortState {
+  if (current?.sortBy !== field) return { sortBy: field, sortOrder: 'asc' }
+  return (current.sortOrder ?? 'asc') === 'asc' ? { sortBy: field, sortOrder: 'desc' } : { sortBy: undefined, sortOrder: undefined }
+}
+
 /** Search params every offset list keeps in the URL. */
 export interface ListSearch {
   search?: string

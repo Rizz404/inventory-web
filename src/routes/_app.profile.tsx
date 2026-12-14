@@ -41,7 +41,7 @@ function ProfilePage() {
       </PageHeader>
       <div className="grid gap-8 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <div className="space-y-8">
-          <ProfileForm key={user.updatedAt} user={user} />
+          <ProfileForm user={user} />
           <PasswordForm />
         </div>
         <PersonalStats />
@@ -81,6 +81,7 @@ function ProfileForm({ user }: { user: User }) {
       // role and isActive are never sent: the backend nulls them for self-updates anyway.
       const res = await api.profile.update(v)
       auth.setUser(res.data)
+      form.reset(v)
       await invalidate('users')
       setStatus({ ok: true, text: t('profile.saved') })
     } catch (e) {

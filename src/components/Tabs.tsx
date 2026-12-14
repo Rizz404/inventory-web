@@ -20,11 +20,11 @@ export function Tabs<T extends string>({
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const index = options.findIndex((o) => o.value === value)
 
-  function move(delta: number) {
-    const next = (index + delta + options.length) % options.length
+  function go(next: number) {
     onChange(options[next].value)
     refs.current[next]?.focus()
   }
+  const move = (delta: number) => go((index + delta + options.length) % options.length)
 
   return (
     <div role="tablist" aria-label={label} className="mb-4 inline-flex rounded-md border border-rule-strong bg-label p-0.5">
@@ -47,6 +47,8 @@ export function Tabs<T extends string>({
             onKeyDown={(e) => {
               if (e.key === 'ArrowRight') move(1)
               else if (e.key === 'ArrowLeft') move(-1)
+              else if (e.key === 'Home') go(0)
+              else if (e.key === 'End') go(options.length - 1)
               else return
               e.preventDefault()
             }}

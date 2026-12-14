@@ -16,7 +16,14 @@ export function fallbackName(prefix: string, ext: string, now = new Date()) {
 export function filenameFrom(header: string | null) {
   if (!header) return null
   const star = /filename\*\s*=\s*(?:UTF-8'')?([^;]+)/i.exec(header)
-  if (star) return decodeURIComponent(star[1].trim().replace(/^"|"$/g, ''))
+  if (star) {
+    const raw = star[1].trim().replace(/^"|"$/g, '')
+    try {
+      return decodeURIComponent(raw)
+    } catch {
+      return raw
+    }
+  }
   const plain = /filename\s*=\s*("?)([^";]+)\1/i.exec(header)
   return plain ? plain[2].trim() : null
 }

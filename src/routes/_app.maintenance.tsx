@@ -79,7 +79,7 @@ function MaintenancePage() {
         options={TABS.map((v, i) => ({ value: v, label: withCount(t(`maintenance.${v}`), totals[i].data) }))}
         onChange={(next) => navigate({ search: { tab: next === 'schedules' ? undefined : next } })}
       />
-      <div role="tabpanel" id="maintenance-tabs-panel" aria-labelledby={`maintenance-tabs-${tab}`}>
+      <div role="tabpanel" tabIndex={0} id="maintenance-tabs-panel" aria-labelledby={`maintenance-tabs-${tab}`}>
         {tab === 'schedules' ? <Schedules /> : <Records />}
       </div>
     </>

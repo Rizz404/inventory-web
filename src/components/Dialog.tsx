@@ -29,7 +29,9 @@ export function Dialog({
     el?.showModal()
     return () => {
       el?.close()
-      opener?.focus?.()
+      // The opener can be gone (e.g. its row was deleted); fall back to the main region.
+      if (opener?.isConnected) opener.focus()
+      else document.getElementById('main')?.focus()
     }
   }, [])
 

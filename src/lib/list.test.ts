@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bool, chunk, compact, day, exportBody, inclusiveEnd, parseList, toQuery } from './list'
+import { bool, chunk, compact, day, exportBody, inclusiveEnd, nextSort, parseList, toQuery } from './list'
 
 describe('parseList', () => {
   it('keeps only whitelisted sort fields', () => {
@@ -48,5 +48,17 @@ describe('helpers', () => {
   it('compacts and chunks', () => {
     expect(compact({ a: 1, b: '', c: undefined, d: null, e: false })).toEqual({ a: 1, e: false })
     expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]])
+  })
+})
+
+describe('nextSort', () => {
+  it('cycles asc -> desc -> default and clears the keys when merged', () => {
+    const asc = nextSort({}, 'name')
+    expect(asc).toEqual({ sortBy: 'name', sortOrder: 'asc' })
+    const desc = nextSort(asc, 'name')
+    expect(desc).toEqual({ sortBy: 'name', sortOrder: 'desc' })
+    const reset = nextSort(desc, 'name')
+    expect({ ...desc, page: 2, ...reset }).toMatchObject({ sortBy: undefined, sortOrder: undefined })
+    expect(nextSort(desc, 'email')).toEqual({ sortBy: 'email', sortOrder: 'asc' })
   })
 })
