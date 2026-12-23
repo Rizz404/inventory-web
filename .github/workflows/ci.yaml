@@ -29,7 +29,7 @@ jobs:
     name: Frontend
     uses: Rizz404/platform-workflows/.github/workflows/ci-node.yaml@4c5795c4bcbe34bddd3390ca26895c87e2763bad # v0.8.2
     with:
-      node-version: "24"
+      node-version: "26"
       package-manager: npm
       working-directory: .
       run-lint: true
