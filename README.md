@@ -1,32 +1,30 @@
-# React + TypeScript + Vite
+# inventory-web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React and Vite frontend for the inventory application. In production, nginx serves the build and proxies the API, so the API key stays on the server.
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The dev server proxies `/api` to `API_TARGET` and sends `API_KEY` when it is set. Both are read from your local environment and never bundled.
+
+Before opening a pull request:
+
+```sh
+npm run lint
+npm run test
+npm run build
+```
+
+SheetJS is vendored in `vendor/`, see [vendor/README.md](vendor/README.md).
+
+## Releases
+
+Merging to `main` builds the image and releases it to production.
+
+A change that touches only `*.md` files in the root, `docs/`, `.impeccable/`, or `.github/dependabot.yaml` runs only the secret scan and is not released. **Re-run all jobs** on the newest `main` run releases it anyway. Keep `non-app-paths` in `.github/workflows/ci.yaml` and `.dockerignore` in sync.
+
+More: [product requirements](docs/prd.md), [roadmap](docs/roadmap.md), [bundle notes](docs/bundle.md).
