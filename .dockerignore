@@ -1,5 +1,10 @@
 .git
 .github
+# No build step needs these, and Tailwind would otherwise read class names out of them.
+# Keep in sync with non-app-paths in .github/workflows/ci.yaml.
+*.md
+docs
+.impeccable
 **/node_modules
 **/dist
 **/.env
