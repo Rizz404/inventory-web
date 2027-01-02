@@ -129,131 +129,132 @@ components:
 
 **Creative North Star: "Waybill & Asset Label"**
 
-Every asset is a printed thermal label and every movement is a waybill with an origin and a destination. The interface is a warehouse desk: white label stock on pale paper, a kraft-cardboard rail for navigation, ink-black text, and one loud colour, the orange priority sticker, saved for what needs action. Brand lives in the details operators touch all day (codes set in an OCR-style mono, routing strips, the perforated edge on a label), not in decoration.
+Setiap aset adalah label thermal tercetak dan setiap pergerakan adalah waybill dengan asal dan tujuan. Antarmukanya meja gudang: stok label putih di atas kertas pucat, rail navigasi dari karton kraft, teks hitam tinta, dan satu warna nyaring, stiker prioritas oranye, yang disimpan untuk hal yang butuh tindakan. Brand hidup di detail yang disentuh operator sepanjang hari (kode dalam mono bergaya OCR, strip rute, tepi berlubang pada label), bukan di dekorasi.
 
-Density is operational. Tables and lists carry the work; statistics sit in hairline-divided tile rows; forms are plain web controls in dialogs. Phones get the same content as cards, a bottom tab bar with a central Scan action, and a scanner page designed for one-handed use. The system refuses the default white-sidebar SaaS admin with a blue accent and identical card grids.
+Kepadatannya operasional. Tabel dan daftar memikul pekerjaan; statistik berada di baris tile yang dipisah garis tipis; form adalah kontrol web biasa di dalam dialog. Ponsel mendapat konten yang sama dalam bentuk kartu, tab bar bawah dengan aksi Scan di tengah, dan halaman scanner yang dirancang untuk satu tangan. Sistem ini menolak admin SaaS bawaan bersidebar putih, beraksen biru, dengan grid kartu seragam.
 
 **Key Characteristics:**
-- Thermal-label white surfaces on paper, kraft rail as the second neutral layer.
-- One attention colour (sticker orange) for primary actions, critical and expiring states.
-- Ledger green for OK/active, solid black for gone (disposed, lost, stopped).
-- OCR-style mono only for codes: asset tags, serials, location and category codes.
-- Hairline rules and square-ish corners; the perforated edge appears only on label surfaces.
-- Standard web controls everywhere; no custom-drawn inputs.
+- Permukaan putih label thermal di atas paper, rail kraft sebagai lapisan netral kedua.
+- Satu warna perhatian (sticker orange) untuk aksi utama serta status kritis dan akan kedaluwarsa.
+- Ledger green untuk OK/aktif, hitam pekat untuk yang sudah tidak ada (disposed, lost, stopped).
+- Mono bergaya OCR hanya untuk kode: tag aset, serial, kode lokasi dan kategori.
+- Garis tipis dan sudut hampir persegi; tepi berlubang hanya pada permukaan label.
+- Kontrol web standar di mana pun; tidak ada input gambar sendiri.
 
 ## Colors
 
-A paper-and-ink neutral system with a kraft secondary layer and a single high-energy accent.
+Sistem netral kertas dan tinta dengan lapisan sekunder kraft dan satu aksen berenergi tinggi.
 
 ### Primary
-- **Priority Sticker Orange** (sticker): primary buttons, the "Act now" sticker on tiles, critical priority, the scanner guide frame, the unread badge. Ink text sits on it, never white.
-- **Sticker Ink** (sticker-ink): the same orange as text on paper (expiring warranty dates, overdue counts, negative net movement).
-- **Sticker Tint** (sticker-tint): attention chip and row backgrounds (open issues, high priority, unread notifications).
+- **Priority Sticker Orange** (sticker): tombol utama, stiker "Act now" pada tile, prioritas kritis, bingkai panduan scanner, badge belum dibaca. Teks di atasnya ink, tidak pernah putih.
+- **Sticker Ink** (sticker-ink): oranye yang sama sebagai teks di atas paper (tanggal garansi hampir habis, jumlah terlambat, pergerakan neto negatif).
+- **Sticker Tint** (sticker-tint): latar chip dan baris perhatian (laporan terbuka, prioritas tinggi, notifikasi belum dibaca).
 
 ### Secondary
-- **Ledger Green** (ledger, ledger-tint): OK and active states, success results, "found" scan results, positive net movement.
+- **Ledger Green** (ledger, ledger-tint): status OK dan aktif, hasil sukses, hasil scan "found", pergerakan neto positif.
 
 ### Tertiary
-- **Kraft Cardboard** (kraft, kraft-100/200/300, kraft-ink): the navigation rail, hover fills on buttons and rows, neutral chips (medium priority, paused, staff role).
+- **Kraft Cardboard** (kraft, kraft-100/200/300, kraft-ink): rail navigasi, isian hover tombol dan baris, chip netral (prioritas sedang, paused, peran staff).
 
 ### Neutral
-- **Paper** (paper): the page background behind everything.
-- **Label White** (label): panels, tables, dialogs, inputs, the thermal label.
-- **Ink** (ink): body text, primary icons, the "gone" chip background.
-- **Ink 2 / Ink 3** (ink-2, ink-3): secondary text (8.6:1 on paper) and tertiary text or placeholders (5.3:1 on paper).
-- **Rule / Rule Strong** (rule, rule-strong): hairline dividers and input or button borders.
-- **Danger** (danger, danger-tint): destructive buttons, errors, damaged condition, failed results.
+- **Paper** (paper): latar halaman di belakang semuanya.
+- **Label White** (label): panel, tabel, dialog, input, label thermal.
+- **Ink** (ink): teks isi, ikon utama, latar chip "gone".
+- **Ink 2 / Ink 3** (ink-2, ink-3): teks sekunder (8.6:1 di atas paper) serta teks tersier atau placeholder (5.3:1 di atas paper).
+- **Rule / Rule Strong** (rule, rule-strong): garis pemisah tipis dan border tombol. Border input memakai `--color-field-border` (#868379, 3.8:1 di atas putih) dari `src/index.css`.
+- **Danger** (danger, danger-tint): tombol destruktif, error, kondisi rusak, hasil gagal.
 
-**The One Sticker Rule.** Sticker orange marks the single most important action or the states that need someone now. If more than one thing on a screen is orange, one of them is wrong.
+**The One Sticker Rule.** Sticker orange menandai satu aksi terpenting atau status yang butuh orang sekarang. Bila lebih dari satu hal di layar berwarna oranye, salah satunya keliru.
 
-**The Ink-On-Orange Rule.** Text on sticker orange is always ink (#151515); white on orange fails contrast.
+**The Ink-On-Orange Rule.** Teks di atas sticker orange selalu ink (#151515); putih di atas oranye gagal kontras.
 
 ## Typography
 
-**Body Font:** Archivo (variable, latin and latin-ext) with Noto Sans JP, Hiragino Sans and Yu Gothic UI for Japanese.
-**Code Font:** B612 Mono, an OCR-style face, with ui-monospace and Noto Sans JP fallbacks.
+**Body Font:** Archivo (variable, latin dan latin-ext) dengan Noto Sans JP, Hiragino Sans, dan Yu Gothic UI untuk bahasa Jepang.
 
-**Character:** A sturdy working grotesk for everything a person reads, and a machine-readable mono only for what a scanner or a label would print.
+**Code Font:** B612 Mono, gaya OCR, dengan fallback ui-monospace dan Noto Sans JP.
+
+**Character:** grotesk kerja yang kokoh untuk semua yang dibaca manusia, dan mono terbaca-mesin hanya untuk yang akan dicetak scanner atau label.
 
 ### Hierarchy
-- **Headline** (600, 1.5rem): page titles in the content header.
-- **Stat** (600, 1.875rem, tabular figures): numbers in statistics tiles.
-- **Title** (600, 1rem): section headings above panels and dialog titles.
-- **Body** (400, 0.9375rem, 1.5): default text, table cells use 0.875rem.
-- **Label** (600, 0.75rem): chips and small metadata.
-- **Code** (B612 Mono, 700 for tags): asset tags, serials and codes, always with the `code` treatment.
+- **Headline** (600, 1.5rem): judul halaman di header konten.
+- **Stat** (600, 1.875rem, tabular figures): angka di tile statistik.
+- **Title** (600, 1rem): judul bagian di atas panel dan judul dialog.
+- **Body** (400, 0.9375rem, 1.5): teks bawaan; sel tabel memakai 0.875rem.
+- **Label** (600, 0.75rem): chip dan metadata kecil.
+- **Code** (B612 Mono, 700 untuk tag): tag aset, serial, dan kode, selalu dengan perlakuan `code`.
 
-**The Codes-Only Mono Rule.** B612 Mono is used for identifiers a person might type or scan (tags, serials, codes, the reset code input) and nothing else.
+**The Codes-Only Mono Rule.** B612 Mono dipakai untuk pengenal yang mungkin diketik atau dipindai (tag, serial, kode, input kode reset) dan tidak untuk yang lain.
 
-Japanese uses strict line breaking and breaks long runs anywhere, since it has no spaces between words.
+Bahasa Jepang memakai line breaking ketat dan boleh memecah rangkaian panjang di mana saja, karena tidak ada spasi antar kata.
 
 ## Layout
 
-Desktop: a 240px kraft rail on the left (grouped nav: Overview, Assets, Operations, Master data, Admin), a sticky top bar (global asset search, language, notifications, sign out) and a content column with 32px side padding. Statistics are rows of 2–4 tiles in one panel with hairline dividers; detail pages split into a 26rem label column and a flexible history column at `xl`.
+Desktop: rail kraft 240px di kiri (navigasi berkelompok: Overview, Assets, Operations, Master data, Admin), top bar sticky (pencarian aset global, bahasa, notifikasi, keluar), dan kolom konten dengan padding samping 32px. Statistik berupa baris 2 sampai 4 tile dalam satu panel bergaris tipis; halaman detail terbagi menjadi kolom label 26rem dan kolom riwayat fleksibel pada `xl`.
 
-Phone (below `lg`): the rail becomes a drawer, a fixed 64px bottom tab bar holds four destinations around a raised central Scan button, and content gets 112px bottom padding so nothing hides under it. Tables become stacked cards below `sm`; toolbars wrap. Breakpoints are Tailwind's defaults (sm 640, md 768, lg 1024, xl 1280).
+Ponsel (di bawah `lg`): rail menjadi drawer, tab bar bawah tetap setinggi 64px memuat empat tujuan di sekitar tombol Scan di tengah, dan konten mendapat padding bawah 112px agar tidak tertutup. Tabel menjadi kartu bertumpuk di bawah `sm`; toolbar membungkus. Breakpoint memakai bawaan Tailwind (sm 640, md 768, lg 1024, xl 1280).
 
-Spacing follows a 4px base; panels use 16px (phone) to 20px (desk) internal padding, sections are 24–32px apart.
+Spasi berbasis 4px; panel memakai padding dalam 16px (ponsel) sampai 20px (meja), jarak antar bagian 24 sampai 32px.
 
 ## Elevation & Depth
 
-Flat by default, with tonal layering (paper → label white → kraft) doing most of the work. One shadow exists: the label shadow (`0 1px 2px rgb(21 21 21 / 0.06), 0 6px 16px -6px rgb(21 21 21 / 0.14)`), used for the thermal label, the active rail item, dialogs, menus and the sticky bulk-action bar.
+Datar secara bawaan, dengan lapisan nada (paper, label white, kraft) yang melakukan sebagian besar kerja. Hanya ada satu bayangan: bayangan label (`0 1px 2px rgb(21 21 21 / 0.06), 0 6px 16px -6px rgb(21 21 21 / 0.14)`), untuk label thermal, item rail aktif, dialog, menu, dan bar aksi massal yang sticky.
 
-**The Lift-Means-Label Rule.** Only things that behave like a physical label or float above the page (dialogs, menus) get the shadow. Panels and tables stay flat with a hairline border.
+**The Lift-Means-Label Rule.** Hanya yang berperilaku seperti label fisik atau mengambang di atas halaman (dialog, menu) yang mendapat bayangan. Panel dan tabel tetap datar dengan border tipis.
 
 ## Shapes
 
-Square-ish corners: 3px for chips, 5px for buttons and inputs, 8px for panels and dialogs. Borders are 1px hairlines. The perforated tear edge (a row of paper-coloured dots along the bottom) appears only on thermal label surfaces. Avatars and the central Scan button are the only circles.
+Sudut hampir persegi: 3px untuk chip, 5px untuk tombol dan input, 8px untuk panel dan dialog. Border berupa garis 1px. Tepi sobek berlubang (deretan titik warna paper di bagian bawah) hanya muncul pada label thermal. Avatar dan tombol Scan tengah adalah satu-satunya lingkaran.
 
 ## Components
 
 ### Buttons
-- **Shape:** 5px radius, 36px tall (32px compact in rows and bars), 14px horizontal padding, 1px rule-strong border.
-- **Primary:** sticker orange with ink text; hover deepens to sticker-hover.
-- **Default:** label white with ink text; hover fills kraft-100.
-- **Ghost:** transparent border and background, kraft-100 hover; icon-only row actions use it with an accessible label.
-- **Danger:** danger red with white text, for confirmed destructive actions only.
-- **Focus:** a 2px ink outline offset 2px on every interactive element.
+- **Shape:** radius 5px, tinggi 36px (32px ringkas di baris dan bar), padding samping 14px, border rule-strong 1px.
+- **Primary:** sticker orange dengan teks ink; hover menjadi sticker-hover.
+- **Default:** label white dengan teks ink; hover berisi kraft-100.
+- **Ghost:** border dan latar transparan, hover kraft-100; aksi baris berupa ikon memakai ini dengan label aksesibel.
+- **Danger:** merah danger dengan teks putih, hanya untuk aksi destruktif yang dikonfirmasi.
+- **Focus:** outline ink 2px dengan offset 2px pada setiap elemen interaktif.
 
 ### Chips
-- **Style:** 24px tall, 3px radius, 0.75rem semibold, no border except the outline chip (closed, completed, low notification priority).
-- **Tones:** OK (ledger on ledger-tint), neutral (kraft-ink on kraft-100), attention (sticker-ink on sticker-tint), sticker (ink on sticker) for critical and urgent, gone (paper on ink) for disposed, lost and stopped, bad (danger on danger-tint).
+- **Style:** tinggi 24px, radius 3px, 0.75rem semibold, tanpa border kecuali chip outline (closed, completed, prioritas notifikasi rendah).
+- **Tones:** OK (ledger di ledger-tint), netral (kraft-ink di kraft-100), attention (sticker-ink di sticker-tint), sticker (ink di sticker) untuk critical dan urgent, gone (paper di ink) untuk disposed, lost, dan stopped, bad (danger di danger-tint).
 
 ### Cards / Containers
-- **Panel:** label white, 8px radius, 1px rule border, no shadow. Lists inside panels use hairline row dividers.
-- **Stat row:** one panel split into 2–4 tiles; a tile can link to the filtered list it summarises and carry the orange sticker.
+- **Panel:** label white, radius 8px, border rule 1px, tanpa bayangan. Daftar di dalam panel memakai pemisah baris tipis.
+- **Stat row:** satu panel dibagi 2 sampai 4 tile; tile bisa menautkan ke daftar terfilter yang diringkasnya dan membawa stiker oranye.
 
 ### Inputs / Fields
-- **Style:** label white, 1px rule-strong border, 5px radius, 36px tall, ink-3 placeholder, orange caret.
-- **Focus:** ink outline at 0 offset. **Error:** danger border, message below linked with `aria-describedby`.
-- **Translation editor:** a fieldset with en-US / id-ID / ja-JP tabs; only the current UI language is required.
-- **Entity picker:** a search combobox with code + name options and a clear button.
+- **Style:** label white, border field-border 1px, radius 5px, tinggi 36px, placeholder ink-3, caret oranye.
+- **Focus:** outline ink dengan offset 0. **Error:** border danger, pesan di bawah yang tertaut lewat `aria-describedby`.
+- **Translation editor:** fieldset dengan tab en-US / id-ID / ja-JP; hanya bahasa UI aktif yang wajib.
+- **Entity picker:** combobox pencarian dengan opsi kode + nama dan tombol hapus.
 
 ### Navigation
-- **Rail:** kraft-200 background, kraft-ink text, 36px items with icon and label; the active item becomes a label-white tab with the label shadow.
-- **Bottom tabs (phone):** label white bar with four items and a 56px sticker-orange Scan button raised above it.
+- **Rail:** latar kraft-200, teks kraft-ink, item 36px berikon dan berlabel; item aktif menjadi tab label white dengan bayangan label.
+- **Bottom tabs (phone):** bar label white berisi empat item dan tombol Scan sticker orange 56px yang menonjol di atasnya.
 
 ### Thermal Label (signature)
-Asset detail headers and scan results render as a printed label: a 96px Data Matrix square, the tag in B612 Mono bold, the asset name, a meta line, a status sticker, the label shadow and a perforated bottom edge.
+Header detail aset dan hasil scan tampil sebagai label tercetak: kotak Data Matrix 96px, tag dalam B612 Mono tebal, nama aset, baris meta, stiker status, bayangan label, dan tepi bawah berlubang.
 
 ### Waybill Strip (signature)
-A movement is a routing strip: optional tag and name, then FROM and TO stops as bordered boxes with location and person icons, an orange arrow between them, and the date and mover on the right.
+Pergerakan adalah strip rute: tag dan nama (opsional), lalu perhentian FROM dan TO berupa kotak berborder dengan ikon lokasi dan orang, panah oranye di antaranya, serta tanggal dan pemindah di kanan.
 
 ### Data Visualisation
-Charts use ink first, then ledger, sticker and kraft; axes in ink-3, grid in rule. Every chart sits in a panel figure with a caption and a visually hidden table of the same numbers.
+Grafik memakai ink lebih dulu, lalu ledger, sticker, dan kraft; sumbu ink-3, grid rule. Setiap grafik berada dalam figure panel dengan caption dan tabel tersembunyi visual berisi angka yang sama.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** render asset identity as the thermal label and movements as waybill strips wherever they appear.
-- **Do** use B612 Mono for every tag, serial and code, and only for those.
-- **Do** keep sticker orange for the primary action and states that need action now, with ink text on it.
-- **Do** pair every chart and map with a text alternative (table or list).
-- **Do** keep standard web controls; style them, don't replace them.
+- **Do** tampilkan identitas aset sebagai label thermal dan pergerakan sebagai strip waybill di mana pun muncul.
+- **Do** pakai B612 Mono untuk setiap tag, serial, dan kode, dan hanya untuk itu.
+- **Do** simpan sticker orange untuk aksi utama dan status yang butuh tindakan sekarang, dengan teks ink di atasnya.
+- **Do** dampingi setiap grafik dan peta dengan alternatif teks (tabel atau daftar).
+- **Do** pertahankan kontrol web standar; beri gaya, jangan diganti.
 
 ### Don't:
-- **Don't** use white text on sticker orange.
-- **Don't** add shadows to ordinary panels or tables.
-- **Don't** put the perforated edge on anything that is not a label.
-- **Don't** introduce a blue accent or a white sidebar.
-- **Don't** set prose or labels in the mono face.
+- **Don't** pakai teks putih di atas sticker orange.
+- **Don't** menambah bayangan pada panel atau tabel biasa.
+- **Don't** memasang tepi berlubang pada apa pun yang bukan label.
+- **Don't** memasukkan aksen biru atau sidebar putih.
+- **Don't** menulis prosa atau label dengan huruf mono.
