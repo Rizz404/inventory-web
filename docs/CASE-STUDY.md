@@ -63,4 +63,4 @@ Fitur untuk ketiga peran ada di kode, dengan tes unit untuk logikanya dan pipeli
 - Menjalankan [pemeriksaan terbuka](PRD.md#pemeriksaan-terbuka).
 - Memperbaiki bentrok path `/assets/` di nginx.
 - Mengisi akun demo pada build production.
-- Menutup celah hak akses di backend.
+- Menutup celah hak akses yang tersisa di backend. Pembatasan data Employee sudah ditegakkan di server sejak `inventory-api` `38c9d92`.

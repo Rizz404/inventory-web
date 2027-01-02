@@ -17,5 +17,5 @@ Ini proyek portofolio yang dikelola satu orang, jadi tidak ada jaminan waktu res
 ## Batas yang sudah diketahui
 
 - Hak akses di UI bukan pengaman; penegakan ada di `inventory-api`.
-- Beberapa endpoint backend membolehkan semua peran membaca data ([B1 dan B2](docs/PRD.md#ketergantungan-pada-backend)).
+- Pembatasan data per peran ditegakkan backend; batasan yang tersisa tercatat di [B1 dan B2](docs/PRD.md#ketergantungan-pada-backend).
 - Refresh token disimpan di `localStorage`, dan logout tidak mencabut token.

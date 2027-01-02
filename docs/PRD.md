@@ -132,7 +132,7 @@ Setiap kemampuan `inventory-api` yang masuk akal untuk manusia di browser bisa d
 
 - **Masalah:** data banyak harus bisa dicari, disaring, dan diekspor.
 - **Hasil:** tabel dengan pencarian, filter di URL, sort pada field yang diizinkan, paginasi, jumlah per filter, hapus satu atau massal, ekspor PDF/Excel, dan lembar label Data Matrix untuk aset. Di layar sempit tabel menjadi kartu.
-- **Batasan:** "Aset saya" untuk Employee hanya filter UI, bukan pengaman (B1).
+- **Batasan:** untuk Employee, server membatasi daftar ke data miliknya (B1), jadi filter pemegang dan pelapor tidak memperluas hasil.
 - **Bukti:** `275ab6d`, `c3e8cad`, `93c792e`, PR #7; [`src/components/DataTable.tsx`](../src/components/DataTable.tsx), [`src/lib/list.test.ts`](../src/lib/list.test.ts), [`src/lib/download.test.ts`](../src/lib/download.test.ts).
 
 ### F6. Form, foto, dan detail aset
@@ -153,7 +153,7 @@ Setiap kemampuan `inventory-api` yang masuk akal untuk manusia di browser bisa d
 
 - **Masalah:** pengecekan fisik harus cepat dari ponsel.
 - **Hasil:** kamera membaca Data Matrix (dengan torch bila didukung) atau tag diketik; hasil tampil sebagai label dengan aksi sesuai peran; setiap scan dicatat, dengan GPS bila diizinkan.
-- **Batasan:** kamera butuh HTTPS atau `localhost`.
+- **Batasan:** kamera butuh HTTPS atau `localhost`. Bagi Employee, aset yang tidak ia pegang tampil sebagai tidak ditemukan dan tercatat `Asset Not Found` di log scan.
 - **Bukti:** `efffe90`, `484d81c`; [`src/routes/_app.scan.tsx`](../src/routes/_app.scan.tsx), [`src/features/scan/lookup.test.ts`](../src/features/scan/lookup.test.ts).
 
 ### F9. Sesi stock-opname
@@ -188,7 +188,7 @@ Setiap kemampuan `inventory-api` yang masuk akal untuk manusia di browser bisa d
 
 - **Masalah:** pemegang aset perlu melaporkan kerusakan dan mengikuti statusnya.
 - **Hasil:** semua peran melapor; Admin/Staff mengatur status, prioritas, dan catatan penyelesaian.
-- **Batasan:** Employee tidak bisa menutup atau membuka ulang laporannya (B11).
+- **Batasan:** Employee tidak bisa menutup atau membuka ulang laporannya (B11), hanya bisa melaporkan aset yang ia pegang, dan tidak mendapat saran jenis masalah karena statistik ditolak untuk perannya.
 - **Bukti:** `1e54723`; [`src/features/issues/`](../src/features/issues), [`src/routes/_app.issues.tsx`](../src/routes/_app.issues.tsx).
 
 ### F14. Notifikasi
@@ -253,12 +253,22 @@ Endpoint operasional di luar `/api/v1` tidak ditampilkan di UI.
 
 ## Ketergantungan pada backend
 
-Celah yang dicatat saat memeriksa `inventory-api` pada commit `2bf6c2f`. Kode Go backend tidak berubah antara commit itu dan saat dokumen ini ditulis, tetapi tiap butir belum diperiksa ulang satu per satu. Tidak satu pun solusi di web merupakan batas keamanan.
+Celah yang mula-mula dicatat pada `inventory-api` commit `2bf6c2f`, diperiksa ulang satu per satu terhadap kode pada commit `38c9d92` (2027-01-03). Nomor dipertahankan karena dirujuk dari komentar kode. Tidak satu pun solusi di web merupakan batas keamanan.
+
+### Perilaku untuk Employee
+
+Sejak `38c9d92`, server membatasi Employee ke data miliknya. Yang terlihat di web:
+
+- Aset, laporan, atau data lain milik orang lain dijawab sebagai tidak ditemukan, baik lewat URL, notifikasi, maupun scan.
+- Saran jenis masalah di form laporan kosong; jenis tetap bisa diketik.
+- Riwayat laporan dan scan di detail aset hanya memuat milik sendiri.
+- Data pribadi pengguna lain tidak dikirim; nama tetap ada.
+- Notifikasi tentang laporan orang lain atas aset yang dipegang tidak bisa dibuka.
 
 | # | Celah | Penanganan di web | Dampak |
 |---|---|---|---|
-| B1 | Employee bisa membaca semua aset, laporan, pergerakan, scan, maintenance, pengguna, dan statistik; kepemilikan hanya ditegakkan pada notifikasi | Filter milik sendiri dan sembunyikan statistik global | Tinggi |
-| B2 | Respons user memuat `fcmToken`, email, dan telepon untuk semua peran | `fcmToken` tidak pernah ditampilkan; kontak disembunyikan dari Employee | Tinggi |
+| B1 | **Sebagian besar ditutup** (`38c9d92`): Employee hanya membaca data miliknya. Tersisa: pencatatan scan tidak memeriksa kepemilikan aset yang dirujuk, dan sebagian respons masih dapat membedakan ID yang tidak ada dari data di luar cakupan | Filter milik sendiri dan sembunyikan statistik global | Rendah |
+| B2 | Respons untuk Admin dan Staff masih memuat `fcmToken` pengguna lain. Untuk Employee, data pribadi orang lain sudah disaring (`38c9d92`) | `fcmToken` tidak pernah ditampilkan | Sedang |
 | B3 | Data demo bisa diubah pengunjung; hanya akun Admin yang tetap di seeder | Di luar cakupan web | Sedang |
 | B4 | Reset password oleh Admin mewajibkan `oldPassword` yang diabaikan | Kirim nilai pengganti | Rendah |
 | B5 | Respons create memakai `id-ID` apa pun `Accept-Language`-nya | Muat ulang daftar setelah create | Rendah |
@@ -271,7 +281,7 @@ Celah yang dicatat saat memeriksa `inventory-api` pada commit `2bf6c2f`. Kode Go
 | B12 | `field` pada error validasi adalah nama field Go | Pemetaan per form | Rendah |
 | B13 | Panduan filtering dan sorting di repo backend sudah usang | Kode backend dijadikan acuan | Rendah |
 | B14 | `phoneNumber` diterima saat update tetapi tidak disimpan | Hanya bisa diisi saat pengguna dibuat | Rendah |
-| B15 | `data` hilang saat daftar kosong dan slice statistik bisa `null` | Dianggap daftar kosong | Rendah |
+| B15 | Slice kosong di respons (daftar atau statistik) bisa dikirim sebagai `null` | Dianggap daftar kosong | Rendah |
 | B16 | `dateTo` tidak mencakup hari terakhir | Kirim hari berikutnya | Rendah |
 | B17 | Saran tag bisa sudah terpakai oleh kategori lain | Cek dan lanjutkan nomor sampai bebas | Rendah |
 | B18 | Tanggal dan harga tidak bisa dikosongkan lewat update | Hanya bisa diganti | Rendah |

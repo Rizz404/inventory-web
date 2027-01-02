@@ -29,3 +29,4 @@ Tidak ada volume yang perlu dicadangkan. Pulihkan dengan **Rollback production**
 | Panel akun demo tidak muncul | `VITE_DEMO_ACCOUNTS` tidak masuk ke build |
 | Reset password: kode ditolak setelah API restart | Minta kode baru |
 | Data demo berubah | Reseed di backend |
+| Employee mendapat "tidak ditemukan" atau akses ditolak | Server membatasi Employee ke [data miliknya](PRD.md#perilaku-untuk-employee) |

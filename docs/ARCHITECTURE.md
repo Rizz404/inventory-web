@@ -89,7 +89,7 @@ File wasm disajikan dari origin aplikasi, bukan CDN.
 
 - API key hanya ada di proxy. Siapa pun yang bisa membuka web juga bisa memakai proxy `/api`, jadi key tersebut bukan pengganti autentikasi pengguna.
 - Refresh token di `localStorage` terbaca oleh script di origin yang sama.
-- Celah hak akses backend (B1, B2) tercatat di [PRD](PRD.md#ketergantungan-pada-backend). Lihat juga [SECURITY.md](../SECURITY.md).
+- Backend membatasi Employee ke data miliknya, sehingga halaman dapat menerima 403 atau 404. Celah hak akses yang tersisa (B1, B2) tercatat di [PRD](PRD.md#ketergantungan-pada-backend). Lihat juga [SECURITY.md](../SECURITY.md).
 
 ## Batasan yang diketahui
 

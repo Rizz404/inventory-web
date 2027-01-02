@@ -40,7 +40,7 @@ Bukan admin CRUD generik. Mekanisme khas backend adalah produknya: tag Data Matr
 - Setiap panggilan `/api/v1` butuh `X-API-Key`; frontend tidak pernah membawanya. Development memakai proxy Vite, production memakai reverse proxy nginx.
 - Bahasa lewat `Accept-Language`; data master membawa terjemahan per bahasa, jadi form buat dan ubah mengumpulkan terjemahan per bahasa.
 - Daftar mendukung paginasi offset dan cursor, pencarian, filter, sort; sebagian besar resource punya endpoint statistik, count, bulk create/delete, dan ekspor.
-- Celah backend yang diketahui (frontend tidak boleh dianggap pengaman): "bukan aset milikmu" untuk Employee tidak ditegakkan di server. Daftarnya di [docs/PRD.md](docs/PRD.md#ketergantungan-pada-backend).
+- Backend membatasi Employee ke data miliknya; frontend tetap tidak boleh dianggap pengaman. Celah yang tersisa ada di [docs/PRD.md](docs/PRD.md#ketergantungan-pada-backend).
 - Swagger backend tidak lengkap; tipe request/response diambil dari struct Go `domain/`.
 - Belum diputuskan: perlindungan data demo (read-only atau reseed).
 

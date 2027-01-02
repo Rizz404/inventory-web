@@ -2,6 +2,10 @@
 
 Belum ada versi rilis, jadi perubahan dikelompokkan per tanggal.
 
+## 2027-01-03
+### Berubah di backend
+- `inventory-api` kini membatasi Employee ke data miliknya. Di web, aset orang lain tampil sebagai tidak ditemukan (termasuk saat scan), dan saran jenis masalah di form laporan kosong. Rincian di [PRD](docs/PRD.md#perilaku-untuk-employee).
+
 ## 2026-12-29
 ### Ditambahkan
 - Jalur flash release dengan label pull request, langsung ke production ([DEPLOYMENT](docs/DEPLOYMENT.md#flash-release)).

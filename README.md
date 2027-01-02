@@ -103,4 +103,4 @@ Merge ke `main` membangun image dan merilisnya otomatis. Perubahan yang hanya me
 
 ## Status
 
-Aktif, proyek portofolio. Fitur utama sudah ada di kode, tetapi halaman setelah login belum diperiksa secara visual dan scan belum diuji di ponsel nyata. Data demo bersifat sintetis. Hak akses di UI bukan pengaman; beberapa celah hak baca ada di backend. Daftar lengkapnya di [pemeriksaan terbuka](docs/PRD.md#pemeriksaan-terbuka).
+Aktif, proyek portofolio. Fitur utama sudah ada di kode, tetapi halaman setelah login belum diperiksa secara visual dan scan belum diuji di ponsel nyata. Data demo bersifat sintetis. Hak akses di UI bukan pengaman; pembatasan data ditegakkan backend, dengan beberapa [celah yang tersisa](docs/PRD.md#ketergantungan-pada-backend). Daftar lengkapnya di [pemeriksaan terbuka](docs/PRD.md#pemeriksaan-terbuka).
